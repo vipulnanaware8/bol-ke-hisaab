@@ -58,6 +58,9 @@ export function findCustomerByName(customers, name) {
   return key ? customers.find((c) => nameKey(c.name) === key) : undefined;
 }
 
+const ALERT_SWITCHES = ['enabled', 'dailySummary', 'lowStock', 'promises', 'customerReminders'];
+const MAX_REMINDER_DAYS = 365;
+
 /**
  * Keep only known settings with valid values. Unknown keys and bad values are dropped,
  * so nothing unexpected is ever written to storage.
@@ -83,9 +86,13 @@ export function sanitizeSettings(payload) {
     if (id === '' || isValidUpiId(id)) clean.upiId = id;
   }
   if (alerts !== null && typeof alerts === 'object' && !Array.isArray(alerts)) {
-    // Alert switches are on/off flags only.
+    // Same shape firestore.rules accepts: known on/off switches plus the reminder interval.
     clean.alerts = Object.fromEntries(
-      Object.entries(alerts).filter(([, value]) => typeof value === 'boolean'),
+      Object.entries(alerts).filter(([key, value]) =>
+        key === 'reminderEveryDays'
+          ? Number.isInteger(value) && value >= 1 && value <= MAX_REMINDER_DAYS
+          : ALERT_SWITCHES.includes(key) && typeof value === 'boolean',
+      ),
     );
   }
   return clean;

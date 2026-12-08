@@ -81,6 +81,17 @@ describe('sanitizeSettings', () => {
     expect(sanitizeSettings('x')).toEqual({});
   });
 
+  it('keeps the reminder interval only as a whole number of days that the rules accept', () => {
+    expect(sanitizeSettings({ alerts: { reminderEveryDays: 15 } })).toEqual({
+      alerts: { reminderEveryDays: 15 },
+    });
+    for (const bad of [0, 366, 2.5, '7', null]) {
+      expect(sanitizeSettings({ alerts: { reminderEveryDays: bad } })).toEqual({ alerts: {} });
+    }
+    // An unknown boolean key would make firestore.rules reject the whole upload.
+    expect(sanitizeSettings({ alerts: { isAdmin: true } })).toEqual({ alerts: {} });
+  });
+
   it('allows clearing the UPI ID', () => {
     expect(sanitizeSettings({ upiId: '  ' })).toEqual({ upiId: '' });
   });
