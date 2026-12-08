@@ -1,0 +1,68 @@
+@import 'tailwindcss';
+@import './tokens.css';
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    @apply bg-bg font-sans text-body text-ink antialiased;
+  }
+  h1,
+  h2 {
+    font-family: var(--font-ledger);
+  }
+  /* Visible focus ring on every control (NFR-7) */
+  :focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+  }
+}
+
+/* Ledger paper: faint ruled lines every 32 px. */
+@utility paper {
+  background-image: repeating-linear-gradient(to bottom, transparent 0 31px, var(--rule) 31px 32px);
+}
+
+/* Double red margin line on the left edge, as in a bahi-khata. */
+@utility ledger-margin {
+  box-shadow:
+    inset 4px 0 0 var(--margin),
+    inset 6px 0 0 var(--surface),
+    inset 7px 0 0 var(--margin);
+}
+
+/* Reduced motion: stop CSS transitions/animations (framer-motion handles its own). */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Printing (Insights → business report): print only the report, on plain white paper. */
+@media print {
+  @page {
+    margin: 14mm;
+  }
+  html,
+  body {
+    background: #fff;
+  }
+  body * {
+    visibility: hidden;
+  }
+  #report,
+  #report * {
+    visibility: visible;
+  }
+  #report {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+  }
+}
