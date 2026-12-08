@@ -68,6 +68,7 @@ export default defineConfig({
         'src/features/commands/sentences.js',
         'functions/alerts.js',
         'functions/telegram.js',
+        'functions/codeClaims.js',
       ],
       exclude: ['src/lib/cloud.js'], // thin Firebase wrapper, needs a live project
       thresholds: { statements: 90, branches: 85, functions: 90, lines: 90 },

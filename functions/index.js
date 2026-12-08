@@ -32,6 +32,7 @@ import {
   webhookAction,
 } from './alerts.js';
 import { isValidSecret, sendMessage } from './telegram.js';
+import { claimOneTimeCode } from './codeClaims.js';
 import {
   buildGeminiBody,
   nextUsage,
@@ -87,15 +88,7 @@ async function forEachShop(label, task) {
 
 /** Reads and deletes a one-time code; null when missing or expired. */
 async function claimCode(collection, code, ttl) {
-  const ref = db.doc(`${collection}/${code}`);
-  return db.runTransaction(async (tx) => {
-    const snap = await tx.get(ref);
-    const createdAt = snap.get('createdAt')?.toMillis?.();
-    const age = Date.now() - createdAt;
-    if (!snap.exists || !Number.isFinite(age) || age < 0 || age > ttl) return null;
-    tx.delete(ref);
-    return snap.data();
-  });
+  return claimOneTimeCode(db, collection, code, ttl);
 }
 
 async function linkShop(chat, from, code) {
