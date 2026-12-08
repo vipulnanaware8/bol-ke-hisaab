@@ -1,3 +1,4 @@
+// The public landing page: the problem, a live shop-counter preview and sample phrases.
 import { useState } from 'react';
 import {
   ArrowDown,
@@ -114,7 +115,9 @@ function PhraseBook() {
 
 export function LandingPage() {
   function focusCounter() {
-    document.querySelector('#counter-demo button')?.focus({ preventScroll: true });
+    document
+      .querySelector(/** @type {'button'} */ ('#counter-demo button'))
+      ?.focus({ preventScroll: true });
   }
   return (
     <div className="bkh-landing">

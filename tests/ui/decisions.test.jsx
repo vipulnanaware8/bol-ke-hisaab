@@ -97,7 +97,7 @@ describe('guided demo', () => {
     expect(within(dialog).getByRole('button', { name: t.tour.resume })).toBeVisible();
     await user.click(within(dialog).getByRole('button', { name: /Confirm ₹145/ }));
     expect(await screen.findByText(t.tour.captions[1])).toBeVisible();
-    expect(await screen.findByRole('button', { name: /Ramesh Patil.*khata/ })).toHaveTextContent(
+    expect(await screen.findByRole('button', { name: /Ramesh Patil.*khata/i })).toHaveTextContent(
       '₹385',
     );
     expect(savedShop()).toEqual(owner);

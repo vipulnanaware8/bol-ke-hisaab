@@ -3,8 +3,8 @@ import { ChevronRight } from 'lucide-react';
 import { Avatar } from '../../components/ui/Avatar.jsx';
 import { BalanceChip } from '../../components/ui/BalanceChip.jsx';
 import { TimeAgo } from '../../components/ui/TimeAgo.jsx';
-import { useStrings } from '../../store/ShopContext.jsx';
 import { nativeAlias } from '../../lib/format.js';
+import { useStrings } from '../../store/ShopContext.jsx';
 
 export function CustomerList({ customers, onOpen }) {
   const t = useStrings();
@@ -15,7 +15,6 @@ export function CustomerList({ customers, onOpen }) {
           <button
             type="button"
             onClick={() => onOpen(c.id)}
-            aria-label={t.khata.openCustomer(c.name)}
             className="ledger-margin flex w-full items-center gap-3 py-3 pr-4 pl-6 text-left transition-[transform,opacity] duration-150 ease-out hover:bg-bg sm:px-6"
           >
             <Avatar name={c.name} />
@@ -27,6 +26,7 @@ export function CustomerList({ customers, onOpen }) {
             </div>
             <BalanceChip balance={c.balance} />
             <ChevronRight size={20} className="shrink-0 text-muted" aria-hidden="true" />
+            <span className="sr-only">{t.khata.open}</span>
           </button>
         </li>
       ))}

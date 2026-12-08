@@ -206,7 +206,6 @@ export const screensHinglish = {
     added: (name) => `${name} khata mein jud gaye`,
     duplicate: (name) => `${name} pehle se khata mein hai`,
     open: 'Khata kholiye',
-    openCustomer: (name) => `${name} ka khata kholiye`,
     balanceLabel: 'Kul hisaab',
     opening: (amount) => `Shuruaati baaki ${amount}`,
     reminderTitle: 'Yaad dilaiye',

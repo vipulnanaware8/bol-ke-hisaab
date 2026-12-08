@@ -1,4 +1,5 @@
-﻿export const DASHBOARD_COPY = {
+// Dashboard text in Hinglish, Hindi and Marathi, kept apart from the components that show it.
+export const DASHBOARD_COPY = {
   hinglish: {
     explore: 'Hisaab dekhne ke liye din chuniye',
     salesCount: 'Bikri ki entries',

@@ -1,4 +1,5 @@
-﻿import { useId, useState } from 'react';
+// Home's 7-day sales chart: a text summary for screen readers and the bars, loaded on demand.
+import { useId, useState } from 'react';
 import { CalendarDays } from 'lucide-react';
 import { formatRupees } from '../../lib/format.js';
 import { selectDailySales, selectTodayTotals } from '../../store/selectors.js';

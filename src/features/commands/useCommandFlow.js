@@ -191,7 +191,9 @@ export function useCommandFlow() {
    *  If someone with that name already exists, select them instead of adding a duplicate. */
   const addCustomer = useCallback(
     (name) => {
-      const existing = findCustomerByName(state.customers, name);
+      /** @type {import('../../data/seed.js').Customer[]} */
+      const customers = state.customers;
+      const existing = findCustomerByName(customers, name);
       const customer = existing ?? buildCustomer({ name }, { id: newId('c') });
       if (!existing) dispatch({ type: 'ADD_CUSTOMER', payload: customer });
       setDraft((d) => ({

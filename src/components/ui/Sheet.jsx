@@ -13,6 +13,7 @@ const FOCUSABLE = [
   'textarea:not([disabled])',
   '[tabindex]:not([tabindex="-1"])',
 ].join(', ');
+/** @type {import('framer-motion').Transition} */
 const SPRING = { type: 'spring', stiffness: 400, damping: 34 };
 
 /**
@@ -31,6 +32,11 @@ function Layer({ children }) {
   );
 }
 
+/**
+ * @param {{ open: boolean, onClose: () => void, label: string, dark?: boolean, full?: boolean,
+ *   onKeyDown?: (event: import('react').KeyboardEvent) => void, header?: import('react').ReactNode,
+ *   children?: import('react').ReactNode }} props
+ */
 export function Sheet({
   open,
   onClose,

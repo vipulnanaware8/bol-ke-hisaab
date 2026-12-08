@@ -65,7 +65,7 @@ export function DataCard() {
   // Month hisaab as an Excel workbook: Summary, Daily, Transactions, Khata.
   function exportExcel() {
     const bytes = buildXlsx(buildMonthSheets(state, month));
-    const blob = new Blob([bytes], {
+    const blob = new Blob([/** @type {BlobPart} */ (bytes)], {
       type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
     });
     download(blob, `hisaab-${month}.xlsx`);

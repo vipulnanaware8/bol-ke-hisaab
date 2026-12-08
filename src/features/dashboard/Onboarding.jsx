@@ -1,4 +1,5 @@
-﻿import { useId, useState } from 'react';
+// First-run tips on Home: the three steps (speak, check the card, confirm) and the guided demo.
+import { useId, useState } from 'react';
 import { ArrowRight, CheckCheck, CirclePlay, Mic, NotebookPen, X } from 'lucide-react';
 import { Button } from '../../components/ui/Button.jsx';
 import { IconButton } from '../../components/ui/IconButton.jsx';

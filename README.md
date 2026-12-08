@@ -177,10 +177,11 @@ No API key of any kind is in the client or the repo. The core app makes no AI ca
 | `npm test` | All Vitest projects: **unit** (Node, pure logic) and **ui** (jsdom + React Testing Library) |
 | `npm run test:coverage` | The same, with V8 coverage; fails below 90% statements / 85% branches on the logic layer |
 | `npm run test:ui` | Only the screen and workflow tests |
+| `npx playwright test e2e/a11y.spec.js` | axe-core WCAG 2.2 A/AA audit of every screen and the confirmation card, light and dark, desktop and phone |
 | `npm run test:e2e` | Playwright in Chromium, desktop and Pixel 7 sizes, against `vite preview` (run `npm run build` first) |
 | `npm run test:smoke` | The same E2E checks against the **live deployed site** |
 | `npm run demo:capture` | Re-records the [demo walkthrough](docs/DEMO.md) screenshots and video, asserting every step |
-| `npm run typecheck` | TypeScript checks the JSDoc types of the logic layer (`src/lib`, `src/store`, `src/data`) |
+| `npm run typecheck` | TypeScript checks the JSDoc types of every file in `src` (logic, store and components) |
 | `npm run check` | Lint + type check + coverage + build, as in CI |
 
 What is covered:
@@ -200,7 +201,7 @@ What is covered:
   - the guided demo (starts from `?tour`, runs every step in order, can be stopped)
 - **Deployed reliability:** E2E on desktop and phone, data surviving a reload, keyboard-only skip link, "Watch it work" from the landing page, the report from Insights, and the live smoke test. CI (`.github/workflows/ci.yml`) runs lint, coverage, build and E2E on every push.
 
-Current numbers: **321 unit and UI tests** (98.7% statements, 93.9% branches) and **19 Playwright checks** across desktop and Pixel 7 (one keyboard check is desktop-only).
+Current numbers: **321 unit and UI tests** (98.7% statements, 93.9% branches) and **51 Playwright checks** across desktop and Pixel 7, including an automated axe-core WCAG 2.2 AA audit of every screen in both themes (zero violations).
 
 ### Lighthouse
 

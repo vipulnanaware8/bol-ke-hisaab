@@ -1,3 +1,5 @@
+// Entry point: picks the landing page (/) or the app (/app), loads only that route's fonts,
+// applies the saved theme before first paint and registers the offline service worker.
 import { lazy, StrictMode, Suspense } from 'react';
 import { createRoot } from 'react-dom/client';
 import './styles/index.css';

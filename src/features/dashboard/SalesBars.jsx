@@ -1,4 +1,5 @@
-﻿import { useId } from 'react';
+// The 7-day sales bars (recharts), loaded lazily by SalesChart only when it scrolls near view.
+import { useId } from 'react';
 import { formatRupees } from '../../lib/format.js';
 import { useStrings } from '../../store/ShopContext.jsx';
 

@@ -1,3 +1,4 @@
+// Landing preview: sample counter sentences run through the real parser and ledger.
 import { useState } from 'react';
 import {
   ArrowRight,
@@ -17,13 +18,17 @@ import { applyTransaction, balanceAfter, buildTransaction } from '../../lib/ledg
 import { parseCommand } from '../../lib/parser/index.js';
 import './shop-counter.css';
 
-const sampleShop = { items: CATALOGUE, customers: CUSTOMERS, transactions: [] };
+/** The landing preview reuses the real ledger on a throwaway shop (no settings needed). */
+const sampleShop = /** @type {import('../../data/seed.js').ShopState} */ (
+  /** @type {unknown} */ ({ items: CATALOGUE, customers: CUSTOMERS, transactions: [] })
+);
 
 function sampleEntry(text) {
   const draft = parseCommand(text, sampleShop);
   const transaction = buildTransaction(
     {
-      intent: draft.intent,
+      // The preview phrases are all ledger entries, never questions or promises.
+      intent: /** @type {'credit_sale'|'cash_sale'|'payment'|'stock_in'} */ (draft.intent),
       customerId: draft.customer?.id,
       lines: draft.items,
       amount: draft.amount,

@@ -198,7 +198,6 @@ const screensMr = {
     added: (name) => `${name} खात्यात जोडले`,
     duplicate: (name) => `${name} आधीच खात्यात आहेत`,
     open: 'खाते उघडा',
-    openCustomer: (name) => `${name} यांचे खाते उघडा`,
     balanceLabel: 'एकूण हिशोब',
     opening: (amount) => `सुरुवातीची बाकी ${amount}`,
     reminderTitle: 'आठवण करून द्या',

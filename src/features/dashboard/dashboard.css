@@ -1,4 +1,4 @@
-﻿.dashboard-greeting h1 {
+.dashboard-greeting h1 {
   font-size: clamp(1.75rem, 2.2vw, 2.25rem);
   line-height: 1.18;
   letter-spacing: -0.025em;

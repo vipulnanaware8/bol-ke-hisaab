@@ -1,3 +1,4 @@
+// "Watch it work" (/app?tour): a timed walk through the real command flow on a demo shop.
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { DEMO_PHRASES } from '../../lib/parser/index.js';
 

@@ -12,6 +12,11 @@ const SIZES = {
   lg: 'min-h-14 px-6 text-body font-semibold',
 };
 
+/**
+ * @param {{ variant?: 'primary'|'secondary'|'ghost'|'danger', size?: 'md'|'lg', className?: string,
+ *   type?: 'button'|'submit'|'reset', ref?: import('react').Ref<HTMLButtonElement>,
+ *   'data-autofocus'?: boolean } & import('react').ButtonHTMLAttributes<HTMLButtonElement>} props
+ */
 export function Button({
   variant = 'primary',
   size = 'md',

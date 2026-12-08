@@ -1,4 +1,5 @@
-﻿import { Minus, TrendingDown, TrendingUp } from 'lucide-react';
+// Today's sales at a glance, with the trend against yesterday at the same time of day.
+import { Minus, TrendingDown, TrendingUp } from 'lucide-react';
 import { useCountUp } from '../../components/ui/useCountUp.js';
 import { formatRupees } from '../../lib/format.js';
 import { selectYesterdaySalesSoFar } from '../../store/selectors.js';

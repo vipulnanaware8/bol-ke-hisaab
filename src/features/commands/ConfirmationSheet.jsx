@@ -44,7 +44,7 @@ export function ConfirmationSheet({ flow, tourHeader, tourConfirmRef, onTourConf
         onClose={flow.cancel}
         label={t.price.title}
         onKeyDown={(e) => {
-          if (e.key === 'Enter' && e.target.tagName !== 'BUTTON') {
+          if (e.key === 'Enter' && /** @type {HTMLElement} */ (e.target).tagName !== 'BUTTON') {
             e.preventDefault();
             confirmPrice();
           }

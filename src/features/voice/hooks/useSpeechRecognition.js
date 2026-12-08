@@ -15,7 +15,8 @@ function errorKey(code) {
 
 function getRecognitionClass() {
   if (typeof window === 'undefined') return null;
-  return window.SpeechRecognition || window.webkitSpeechRecognition || null;
+  const w = /** @type {any} */ (window); // not yet in the DOM type library
+  return w.SpeechRecognition || w.webkitSpeechRecognition || null;
 }
 
 /**

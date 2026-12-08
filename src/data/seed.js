@@ -16,7 +16,11 @@ export const SCHEMA_VERSION = 2;
  * @typedef {{ schemaVersion: number,
  *   settings: { shopName: string, language: 'hinglish'|'hi'|'mr', muted: boolean, quiet?: boolean, upiId?: string,
  *     theme?: 'light'|'dark'|'system', onboarded?: boolean },
- *   items: object[], customers: object[], transactions: Transaction[], promises?: object[] }} ShopState
+ *   items: Item[], customers: Customer[], transactions: Transaction[], promises?: object[] }} ShopState
+ * @typedef {{ id: string, name: string, unit: string, price: number, cost?: number, stock: number,
+ *   reorderLevel: number, aliases: string[] }} Item
+ * @typedef {{ id: string, name: string, aliases: string[], openingBalance: number,
+ *   createdAt?: string, openingDate?: string, telegramInvited?: boolean }} Customer
  */
 
 const HOUR = 3600000;

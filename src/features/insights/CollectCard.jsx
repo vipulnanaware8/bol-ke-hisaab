@@ -19,7 +19,15 @@ export function CollectCard({ onOpenCustomer, limit = 3 }) {
   const { shopName, language, upiId } = useShop((st) => st.settings);
 
   const rows = useMemo(
-    () => collectionPriority({ customers, transactions, promises }, new Date()).slice(0, limit),
+    () =>
+      collectionPriority(
+        /** @type {import('../../data/seed.js').ShopState} */ ({
+          customers,
+          transactions,
+          promises,
+        }),
+        new Date(),
+      ).slice(0, limit),
     [customers, transactions, promises, limit],
   );
 

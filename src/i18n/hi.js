@@ -194,7 +194,6 @@ const screensHi = {
     added: (name) => `${name} खाते में जुड़ गए`,
     duplicate: (name) => `${name} पहले से खाते में हैं`,
     open: 'खाता खोलिए',
-    openCustomer: (name) => `${name} का खाता खोलिए`,
     balanceLabel: 'कुल हिसाब',
     opening: (amount) => `शुरुआती बाकी ${amount}`,
     reminderTitle: 'याद दिलाइए',

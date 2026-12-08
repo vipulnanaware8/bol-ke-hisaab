@@ -29,7 +29,8 @@ export function resultSentence(t, tx, { name, balance, items }) {
 
 /**
  * What the answer card shows: a big value (or none) and a sentence.
- * @returns {{ value: string|null, sentence: string, examples?: string[] }}
+ * @returns {{ value: string|null, sentence: string, examples?: string[], orderLines?: string[],
+ *   customerId?: string }}
  */
 export function answerView(t, answer) {
   const a = t.answer;

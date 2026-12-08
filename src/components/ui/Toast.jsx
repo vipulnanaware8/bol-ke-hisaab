@@ -7,6 +7,11 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState } 
 import { AnimatePresence, motion } from 'framer-motion';
 import { AlertTriangle, CheckCircle2, XCircle } from 'lucide-react';
 
+/**
+ * @typedef {{ type?: 'success'|'warning'|'error', message: string, duration?: number,
+ *   action?: { label: string, onClick: () => void } }} ToastOptions
+ */
+/** @type {import('react').Context<{ showToast: (options: ToastOptions) => void }>} */
 const ToastContext = createContext({ showToast: () => {} });
 
 const TYPES = {
@@ -21,10 +26,14 @@ export function ToastProvider({ children }) {
   const [run, setRun] = useState(0); // bumps on resume to restart the timer and progress bar
 
   // A new toast replaces the current one (one at a time).
-  const showToast = useCallback(({ type = 'success', message, action, duration = 4000 }) => {
-    setToast({ id: Date.now(), type, message, action, duration });
-    setPaused(false);
-  }, []);
+  const showToast = useCallback(
+    /** @param {ToastOptions} options */
+    ({ type = 'success', message, action, duration = 4000 }) => {
+      setToast({ id: Date.now(), type, message, action, duration });
+      setPaused(false);
+    },
+    [],
+  );
 
   useEffect(() => {
     if (!toast || paused) return undefined;

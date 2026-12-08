@@ -1,3 +1,4 @@
+// The guided demo's caption bar: current step, pause/play, next and exit, announced politely.
 import { ArrowRight, Check, Pause, Play, Store, X } from 'lucide-react';
 import { useStrings } from '../../store/ShopContext.jsx';
 import { TOUR_STEPS } from './useTour.js';

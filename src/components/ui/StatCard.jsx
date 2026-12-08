@@ -10,11 +10,16 @@ const TONES = {
   warning: 'bg-warning-soft text-warning',
 };
 
+/**
+ * @param {{ icon: import('react').ElementType, label: import('react').ReactNode, value: number,
+ *   format?: (value: number) => string, delta?: import('react').ReactNode,
+ *   tone?: 'primary'|'danger'|'success'|'warning', onClick?: () => void }} props
+ */
 export function StatCard({
   icon: Icon,
   label,
   value,
-  format = String,
+  format = (n) => String(n),
   delta,
   tone = 'primary',
   onClick,

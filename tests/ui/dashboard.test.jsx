@@ -1,4 +1,5 @@
-﻿import { screen, within } from '@testing-library/react';
+// Home dashboard: greeting, sales summary, stat tiles and the to-do list render from the shop.
+import { screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { createSeedState } from '../../src/data/seed.js';
 import { STRINGS } from '../../src/i18n/strings.js';

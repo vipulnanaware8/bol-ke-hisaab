@@ -79,6 +79,9 @@ export function App() {
   return <ShopApp onStartDemo={() => setDemo(true)} />;
 }
 
+/**
+ * @param {{ demo?: boolean, onStartDemo?: () => void, onExitDemo?: () => void }} props
+ */
 function ShopApp({ demo = false, onStartDemo, onExitDemo }) {
   const { section, params, navigate } = useSectionNavigation(SECTION_IDS, { demo });
   const [customerSheet, setCustomerSheet] = useState({ id: null, open: false });

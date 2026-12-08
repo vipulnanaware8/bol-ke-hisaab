@@ -3,6 +3,7 @@
 // IntersectionObserver (old browsers, tests) it is true straight away.
 import { useEffect, useRef, useState } from 'react';
 
+/** @returns {[import('react').RefObject<any>, boolean]} */
 export function useNearScreen() {
   const ref = useRef(null);
   const [near, setNear] = useState(() => typeof IntersectionObserver === 'undefined');

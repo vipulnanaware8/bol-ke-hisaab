@@ -134,7 +134,7 @@ export function buildMonthSheets(state, month, now = new Date()) {
     return [c.name, opening, credit, paid, opening + credit - paid];
   });
   const khataTotals = khataRows.reduce(
-    (sum, row) => sum.map((v, i) => (i === 0 ? v : v + row[i])),
+    (sum, row) => sum.map((v, i) => (i === 0 ? v : Number(v) + Number(row[i]))),
     ['Total', 0, 0, 0, 0],
   );
 

@@ -2,6 +2,10 @@
 
 const BASE = 'paper rounded-lg border border-border bg-surface p-4 shadow-card sm:p-6';
 
+/**
+ * @param {{ title?: import('react').ReactNode, action?: import('react').ReactNode, onClick?: () => void, className?: string,
+ *   children?: import('react').ReactNode, [key: string]: any }} props
+ */
 export function Card({ title, action, onClick, className = '', children, ...props }) {
   if (onClick) {
     return (

@@ -12,5 +12,5 @@
     "maxNodeModuleJsDepth": 0,
     "types": ["vite/client"]
   },
-  "include": ["src/lib/**/*.js", "src/store/**/*.js", "src/data/**/*.js"]
+  "include": ["src/**/*.js", "src/**/*.jsx"]
 }
