@@ -14,7 +14,20 @@ function isValidTransaction(tx) {
     ['credit_sale', 'cash_sale', 'payment', 'stock_in'].includes(tx.type) &&
     Number.isFinite(tx.amount) &&
     tx.amount >= 0 &&
-    (tx.lines === undefined || Array.isArray(tx.lines))
+    // Money-only entries must move money; a ₹0 payment or udhaar is a mistake.
+    (tx.type !== 'payment' || tx.amount > 0) &&
+    (tx.lines === undefined || (Array.isArray(tx.lines) && tx.lines.every(isValidLine)))
+  );
+}
+
+/** A priced line: a known shape with a positive, finite quantity (never negative stock moves). */
+function isValidLine(line) {
+  return (
+    isRecord(line) &&
+    typeof line.itemId === 'string' &&
+    Number.isFinite(line.qty) &&
+    line.qty > 0 &&
+    (line.subtotal === undefined || (Number.isFinite(line.subtotal) && line.subtotal >= 0))
   );
 }
 

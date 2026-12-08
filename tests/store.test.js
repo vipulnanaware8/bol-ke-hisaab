@@ -244,3 +244,18 @@ describe('getBrowserStorage', () => {
     expect(getBrowserStorage()).toBeNull();
   });
 });
+
+describe('shopReducer rejects transactions that would corrupt the books', () => {
+  const state = createSeedState(new Date('2026-10-28T15:00:00'));
+  const base = { id: 'tx-bad', ts: '2026-10-28T15:00:00.000Z' };
+  it('a ₹0 payment is ignored', () => {
+    const tx = { ...base, type: 'payment', customerId: 'c1', amount: 0 };
+    expect(shopReducer(state, { type: 'CONFIRM_TX', payload: tx })).toBe(state);
+  });
+  it('a negative or NaN line quantity is ignored', () => {
+    for (const qty of [-2, NaN, 0]) {
+      const tx = { ...base, type: 'cash_sale', amount: 0, lines: [{ itemId: 'maggi', qty }] };
+      expect(shopReducer(state, { type: 'CONFIRM_TX', payload: tx })).toBe(state);
+    }
+  });
+});
