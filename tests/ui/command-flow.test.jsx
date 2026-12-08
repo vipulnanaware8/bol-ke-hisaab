@@ -109,6 +109,9 @@ describe('typed command workflow', () => {
       'tabindex',
       '-1',
     );
+    // The card focuses Confirm a moment after opening; wait for that, or it steals focus back.
+    const dialog = group.closest('[role="dialog"]');
+    await waitFor(() => expect(dialog.contains(document.activeElement)).toBe(true));
     cash.focus();
     await user.keyboard('{ArrowRight}');
     const payment = within(group).getByRole('radio', { name: t.intent.payment });
