@@ -5,6 +5,9 @@ import { MULTIPLIERS, NUMBER_WORDS, readNumber } from './numbers.js';
 import { matchAlias } from './fuzzy.js';
 import { normalize } from './normalize.js';
 
+/** "ka/ke/ki" between an item and its quantity: "maggi ke 10 packet". */
+const POSSESSIVES = ['ka', 'ke', 'ki', 'का', 'के', 'की'];
+
 /** True for words that must only ever match exactly (keywords, numbers, digits). */
 export function isReservedWord(token) {
   return (
@@ -18,9 +21,9 @@ export function isReservedWord(token) {
  * @returns {Array<{ id: string, words: string[], text: string }>}
  */
 export function buildAliasIndex(entries) {
-  return entries
+  return (entries ?? [])
     .flatMap((entry) =>
-      entry.aliases.map((alias) => {
+      (entry.aliases ?? []).map((alias) => {
         const text = normalize(alias);
         return { id: entry.id, words: text.split(' '), text };
       }),
@@ -93,13 +96,15 @@ export function extractItems(tokens, items, used) {
     }
     let end = j + match.length;
 
-    // Quantity after the item: "cheeni do kilo" (only when a unit follows the number).
+    // Quantity after the item: "cheeni do kilo", "maggi ke 10 packet" (only when a unit
+    // follows the number, so "Maggi ka rate 15" is never read as 15 Maggi).
     if (qty === null) {
-      const after = readNumber(tokens, end, (k) => tokens[k] in UNIT_WORDS);
-      if (after && tokens[end + after.length] in UNIT_WORDS) {
+      const at = POSSESSIVES.includes(tokens[end]) ? end + 1 : end;
+      const after = readNumber(tokens, at, (k) => tokens[k] in UNIT_WORDS);
+      if (after && tokens[at + after.length] in UNIT_WORDS) {
         qty = after.value;
-        spokenUnit = UNIT_WORDS[tokens[end + after.length]];
-        end += after.length + 1;
+        spokenUnit = UNIT_WORDS[tokens[at + after.length]];
+        end = at + after.length + 1;
       }
     }
 

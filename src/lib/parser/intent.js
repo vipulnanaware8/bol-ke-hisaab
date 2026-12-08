@@ -31,8 +31,8 @@ export function detectIntent(tokens, { hasQuestionMark, items, customer, amount 
   if (hasQuestionMark || has(tokens, INTENT_KEYWORDS.query))
     return { intent: 'query', confidence: 1 };
   if (has(tokens, ORDER_WORDS) && !customer) return { intent: 'query', confidence: 1 };
-  if (has(tokens, SUMMARY_WORDS) && !customer && !hasItems)
-    return { intent: 'query', confidence: 1 };
+  // "Aaj ka hisaab" → day summary; "Ramesh ka hisaab" → Ramesh's balance.
+  if (has(tokens, SUMMARY_WORDS) && !hasItems) return { intent: 'query', confidence: 1 };
   if (has(tokens, INTENT_KEYWORDS.credit_sale) && (hasItems || amount !== null)) {
     return { intent: 'credit_sale', confidence: 1 };
   }
@@ -62,10 +62,13 @@ export function detectQuery(tokens, { items, customer }) {
   if (has(tokens, SUMMARY_WORDS) && !customer) return { type: 'day_summary' };
   if (has(tokens, ORDER_WORDS)) return { type: 'order_list' };
   if (has(tokens, QUERY_WORDS.most) && aboutUdhaar) return { type: 'top_debtor' };
-  if (has(tokens, QUERY_WORDS.sales)) return { type: 'today_sales' };
+  // "Aaj kitna becha?" asks about sales, not about one item.
+  const asksSales =
+    has(tokens, QUERY_WORDS.sales) || (has(tokens, INTENT_KEYWORDS.cash_sale) && !items.length);
+  if (asksSales) return { type: 'today_sales' };
   if (has(tokens, QUERY_WORDS.runningOut)) return { type: 'running_out' };
   if (items.length > 0) return { type: 'item_stock', itemId: items[0].itemId };
-  if (customer && (has(tokens, QUERY_WORDS.due) || aboutUdhaar)) {
+  if (customer && (has(tokens, QUERY_WORDS.due) || aboutUdhaar || has(tokens, SUMMARY_WORDS))) {
     return { type: 'customer_balance', customerId: customer.id };
   }
   return null;

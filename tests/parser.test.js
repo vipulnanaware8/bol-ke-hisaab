@@ -276,3 +276,41 @@ describe('insight questions (profit and old udhaar)', () => {
     expect(parse(DEMO_PHRASES[10]).query?.type).toBe('old_udhaar');
   });
 });
+
+describe('natural counter speech (field variations)', () => {
+  it('"bhai" / "didi" after a name is not fuzzy-matched to an item', () => {
+    const r = parse('ramesh bhai ko do kilo chini udhar diya');
+    expect(r.intent).toBe('credit_sale');
+    expect(r.customer.id).toBe('c1');
+    expect(lines(r)).toEqual([['sugar', 2]]);
+  });
+  it('"mile / mila" (received) is a payment, never milk', () => {
+    const r = parse('Sunita se 500 rupaye mile');
+    expect(r.intent).toBe('payment');
+    expect(r.customer.id).toBe('c2');
+    expect(r.amount).toBe(500);
+    expect(r.items).toEqual([]);
+    expect(parse('सुनीता से 300 रुपये मिले').intent).toBe('payment');
+  });
+  it('quantity after the item with "ke" in between', () => {
+    expect(lines(parse('maggi ke 10 packet aaye'))).toEqual([['maggi', 10]]);
+  });
+  it('the rate is still not read as a quantity', () => {
+    const r = parse('Maggi ka rate 15 kar do');
+    expect(r.intent).toBe('price_update');
+    expect(r.amount).toBe(15);
+  });
+  it('"<name> ka hisaab" asks for that customer\'s balance', () => {
+    const r = parse('ramesh ka hisaab batao');
+    expect(r.intent).toBe('query');
+    expect(r.query).toEqual({ type: 'customer_balance', customerId: 'c1' });
+    expect(parse('Aaj ka hisaab batao').query.type).toBe('day_summary');
+  });
+  it('"aaj kitna becha" asks for today\'s sales', () => {
+    expect(parse('aaj kitna becha').query?.type).toBe('today_sales');
+  });
+  it('"sava" is 1¼ and larger number words are read', () => {
+    expect(lines(parse('sava kilo dal cash'))).toEqual([['toor', 1.25]]);
+    expect(lines(parse('pachchees packet maggi aaya'))).toEqual([['maggi', 25]]);
+  });
+});
