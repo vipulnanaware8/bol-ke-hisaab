@@ -76,7 +76,11 @@ function lastNumber(tokens) {
  * items, customer and amount, with no intent rules applied.
  * @returns {{ items: object[], customer: object|null, amount: number|null }}
  */
-export function parseCorrection(text, { items, customers } = {}) {
+/**
+ * @param {string} text
+ * @param {{ items?: any[], customers?: any[] }} [catalogue]
+ */
+export function parseCorrection(text, { items = [], customers = [] } = {}) {
   try {
     const tokens = normalize(typeof text === 'string' ? text : '')
       .split(' ')
@@ -90,6 +94,11 @@ export function parseCorrection(text, { items, customers } = {}) {
   }
 }
 
+/**
+ * @param {string} raw
+ * @param {string[]} [unmatched]
+ * @returns {ParseResult}
+ */
 function unknownResult(raw, unmatched = []) {
   return {
     intent: 'unknown',
@@ -109,10 +118,10 @@ function unknownResult(raw, unmatched = []) {
 /**
  * Turn one spoken or typed sentence into a structured result.
  * @param {string} text
- * @param {{ items: object[], customers: object[] }} catalogue
+ * @param {{ items?: any[], customers?: any[] }} [catalogue]
  * @returns {ParseResult}
  */
-export function parseCommand(text, { items, customers } = {}) {
+export function parseCommand(text, { items = [], customers = [] } = {}) {
   const raw = typeof text === 'string' ? text : '';
   try {
     const tokens = normalize(raw).split(' ').filter(Boolean);

@@ -1,5 +1,5 @@
 // App layout (SRS 7.3): sidebar + content + voice panel on desktop, tab bar on mobile.
-// Sections are a simple state value — no router (SRS 10.3).
+// Sections are a state value mirrored in ?view= (useSectionNavigation) — no router (SRS 10.3).
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { CloudOff } from 'lucide-react';
@@ -30,6 +30,8 @@ import {
 import { useCloudSync } from '../store/useCloudSync.js';
 import { useTheme } from '../store/useTheme.js';
 import { DEMO_PHRASES } from '../lib/parser/index.js';
+import { useSectionNavigation } from './useSectionNavigation.js';
+import { useDocumentLanguage, useSpaceToggle } from './useAppEffects.js';
 
 const PAGES = {
   home: HomePage,
@@ -39,14 +41,8 @@ const PAGES = {
   settings: SettingsPage,
   report: ReportPage, // opened from Insights; not in the navigation
 };
+const SECTION_IDS = Object.keys(PAGES);
 const DESKTOP = '(min-width: 1024px)';
-const TYPING_TAGS = ['INPUT', 'TEXTAREA', 'SELECT', 'BUTTON'];
-
-/** The section named in the URL (?view=khata), else Home. */
-function sectionFromUrl() {
-  const view = new URLSearchParams(window.location.search).get('view');
-  return view && Object.hasOwn(PAGES, view) ? view : 'home';
-}
 
 export function App() {
   const [demo, setDemo] = useState(wantsTour);
@@ -84,19 +80,19 @@ export function App() {
 }
 
 function ShopApp({ demo = false, onStartDemo, onExitDemo }) {
-  const [section, setSection] = useState(sectionFromUrl);
-  const [params, setParams] = useState(null); // e.g. { filter: 'low' } for Stock
+  const { section, params, navigate } = useSectionNavigation(SECTION_IDS, { demo });
   const [customerSheet, setCustomerSheet] = useState({ id: null, open: false });
   const storageAvailable = useStorageAvailable();
   const t = useStrings();
   const flow = useCommandFlow();
   const language = useShop((s) => s.settings.language);
   const Page = PAGES[section];
-  const { toggle: toggleMic } = flow.mic;
   const cardOpen = flow.draft !== null;
   const tourConfirmRef = useRef(null);
   useCloudSync({ demo });
   useTheme();
+  useDocumentLanguage(language);
+  useSpaceToggle(flow.mic.toggle, { disabled: cardOpen });
 
   // Guided demo (/app?tour): drives the same command flow a shop owner uses.
   const tour = useTour(
@@ -122,48 +118,11 @@ function ShopApp({ demo = false, onStartDemo, onExitDemo }) {
   const controls = demo ? <TourCaption tour={tour} onExit={onExitDemo} /> : null;
   const tourBill = demo && tour.step === 0;
 
-  // Each section gets a history entry (?view=…), so the phone's Back button moves between
-  // sections instead of leaving the app, and a refresh stays on the same screen.
-  function navigate(id, options = null) {
-    setParams(options);
-    setSection(id);
-    if (demo || id === sectionFromUrl()) return;
-    const url = new URL(window.location.href);
-    if (id === 'home') url.searchParams.delete('view');
-    else url.searchParams.set('view', id);
-    window.history.pushState({ section: id }, '', url);
-  }
-
-  useEffect(() => {
-    const onPopState = () => {
-      setParams(null);
-      setSection(sectionFromUrl());
-    };
-    window.addEventListener('popstate', onPopState);
-    return () => window.removeEventListener('popstate', onPopState);
-  }, []);
-
   // Customer sheet opens from Khata, the dashboard and answers (FR-KHATA-2).
   function openCustomer(id) {
     if (flow.voiceOpen) flow.closeVoice();
     setCustomerSheet({ id, open: true });
   }
-
-  // Screen readers and fonts follow the chosen language (NFR-11).
-  useEffect(() => {
-    document.documentElement.lang = { hinglish: 'en-IN', hi: 'hi', mr: 'mr' }[language];
-  }, [language]);
-
-  // Space toggles the mic when focus is not in a control (NFR-8).
-  useEffect(() => {
-    function onKeyDown(event) {
-      if (event.code !== 'Space' || cardOpen || TYPING_TAGS.includes(event.target.tagName)) return;
-      event.preventDefault();
-      toggleMic();
-    }
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [toggleMic, cardOpen]);
 
   return (
     <div className="min-h-dvh lg:grid lg:grid-cols-[240px_minmax(0,1fr)_380px]">

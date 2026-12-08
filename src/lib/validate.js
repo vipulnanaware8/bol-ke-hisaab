@@ -48,8 +48,10 @@ export function nameKey(name) {
 
 /**
  * The existing customer with the same name (ignoring case and spaces), or undefined.
- * @param {Array<{ name: string }>} customers
+ * @template {{ name: string }} T
+ * @param {T[]} customers
  * @param {string} name
+ * @returns {T|undefined}
  */
 export function findCustomerByName(customers, name) {
   const key = nameKey(name);
@@ -64,14 +66,15 @@ export function findCustomerByName(customers, name) {
  */
 export function sanitizeSettings(payload) {
   if (payload === null || typeof payload !== 'object') return {};
+  /** @type {Record<string, unknown>} */
   const clean = {};
   const { shopName, language, muted, quiet, upiId, theme, onboarded, aiAssist, alerts } = payload;
   if (shopName !== undefined) {
     const name = clampText(shopName, MAX_NAME);
     if (name) clean.shopName = name;
   }
-  if (LANGUAGES.includes(language)) clean.language = language;
-  if (THEMES.includes(theme)) clean.theme = theme;
+  if (typeof language === 'string' && LANGUAGES.includes(language)) clean.language = language;
+  if (typeof theme === 'string' && THEMES.includes(theme)) clean.theme = theme;
   for (const [key, value] of Object.entries({ muted, quiet, onboarded, aiAssist })) {
     if (typeof value === 'boolean') clean[key] = value;
   }

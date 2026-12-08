@@ -10,11 +10,12 @@
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
     "lint": "eslint . && prettier --check .",
-    "check": "npm run lint && npm run test:coverage && npm run build",
+    "check": "npm run lint && npm run typecheck && npm run test:coverage && npm run build",
     "test:ui": "vitest run --project ui",
     "test:e2e": "playwright test",
     "test:smoke": "playwright test --project=desktop",
-    "demo:capture": "playwright test e2e/demo.spec.js --project=mobile"
+    "demo:capture": "playwright test e2e/demo.spec.js --project=mobile",
+    "typecheck": "tsc -p jsconfig.json"
   },
   "dependencies": {
     "firebase": "^13.1.0",
@@ -41,6 +42,7 @@
     "jsdom": "^31.0.1",
     "prettier": "^3.9.10",
     "tailwindcss": "^4.3.3",
+    "typescript": "^5.9.3",
     "vite": "^8.3.5",
     "vitest": "^5.0.5"
   },

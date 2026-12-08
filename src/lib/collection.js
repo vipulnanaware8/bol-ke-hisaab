@@ -51,6 +51,7 @@ export function collectionPriority(state, now = new Date()) {
   return owing
     .map((customer) => {
       const balance = balances[customer.id];
+      /** @type {Array<{ key: 'age'|'amount'|'promise'|'silence', points: number, days?: number }>} */
       const reasons = [];
       const oldest = ageing.get(customer.id)?.oldestDays ?? 0;
       if (oldest > 0) {

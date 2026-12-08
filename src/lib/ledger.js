@@ -15,7 +15,7 @@ export function lineSubtotal(qty, price) {
 /**
  * Attach catalogue price and subtotal to draft lines. Prices only ever come from the catalogue.
  * @param {Array<{ itemId: string, qty: number }>} lines
- * @param {Array<{ id: string, unit: string, price: number }>} items
+ * @param {Array<{ id: string, unit: string, price: number, cost?: number }>} items
  * The purchase cost is copied too (when known), so profit stays correct after a cost change.
  * @returns {Array<{ itemId: string, qty: number, unit: string, price: number, subtotal: number, cost?: number }>}
  */
@@ -45,7 +45,8 @@ export function linesTotal(pricedLines) {
 
 /**
  * Turn a confirmed draft into an immutable transaction record (FR-LEDG-7).
- * @param {{ intent: string, customerId?: string|null, lines?: Array<{ itemId: string, qty: number }>, amount?: number|null }} draft
+ * @param {{ intent: 'credit_sale'|'cash_sale'|'payment'|'stock_in', customerId?: string|null,
+ *   lines?: Array<{ itemId: string, qty: number }>, amount?: number|null }} draft
  * @param {Array<object>} items catalogue
  * @param {{ id: string, now?: Date }} meta
  * @returns {import('../data/seed.js').Transaction}
@@ -147,7 +148,7 @@ export function stockWarnings(intent, lines, items) {
 
 /**
  * Today's sales (credit + cash) and cash collected (cash sales + payments) — SRS 8.1.
- * @returns {{ sales: number, salesCount: number, cash: number }}
+ * @returns {{ sales: number, salesCount: number, cash: number, credit: number, collected: number }}
  */
 export function todayTotals(transactions, now = new Date()) {
   const today = dayKey(now);

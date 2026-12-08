@@ -53,7 +53,7 @@ export async function requestAiSuggestion(request) {
   const call = fn.httpsCallable(fn.getFunctions(getApp(), 'asia-south1'), 'suggestEntry', {
     timeout: 20000,
   });
-  const { data } = await call(request);
+  const { data } = /** @type {{ data: { suggestion?: object } | null }} */ (await call(request));
   return data?.suggestion ?? null;
 }
 

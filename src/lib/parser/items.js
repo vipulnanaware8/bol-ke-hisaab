@@ -75,7 +75,7 @@ function qtyForAmount(rupees, price, unit) {
 /**
  * Extract line items. Marks every token it uses in `used`.
  * @param {string[]} tokens normalised tokens
- * @param {Array<{ id: string, unit: string, aliases: string[] }>} items catalogue
+ * @param {Array<{ id: string, unit: string, price: number, aliases: string[] }>} items catalogue
  * @param {boolean[]} used
  * @returns {Array<{ itemId: string, qty: number, unit: string, matchedText: string, confidence: number }>}
  */

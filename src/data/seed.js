@@ -16,7 +16,7 @@ export const SCHEMA_VERSION = 2;
  * @typedef {{ schemaVersion: number,
  *   settings: { shopName: string, language: 'hinglish'|'hi'|'mr', muted: boolean, quiet?: boolean, upiId?: string,
  *     theme?: 'light'|'dark'|'system', onboarded?: boolean },
- *   items: object[], customers: object[], transactions: Transaction[] }} ShopState
+ *   items: object[], customers: object[], transactions: Transaction[], promises?: object[] }} ShopState
  */
 
 const HOUR = 3600000;
@@ -196,13 +196,14 @@ export function createSeedState(now = new Date()) {
     });
   });
 
+  /** @type {Transaction[]} */
   const transactions = raw
     .sort((a, b) => a.ts - b.ts)
     .map((tx, i) => {
       const record = {
         id: `t_${String(i + 1).padStart(3, '0')}`,
         ts: new Date(tx.ts).toISOString(),
-        type: tx.type,
+        type: /** @type {Transaction['type']} */ (tx.type),
       };
       if (tx.customerId) record.customerId = tx.customerId;
       if (tx.type === 'payment') return { ...record, amount: tx.amount };

@@ -58,7 +58,7 @@ export function relativeTime(iso, now = new Date()) {
   if (minutes < 1) return { key: 'justNow', n: 0 };
   if (minutes < 60) return { key: 'minutes', n: minutes };
   // Anything from an earlier calendar day is counted in days, so "yesterday 9 PM" reads "Kal".
-  const days = Math.round((startOfDay(now) - startOfDay(then)) / 86400000);
+  const days = Math.round((startOfDay(now).getTime() - startOfDay(then).getTime()) / 86400000);
   if (days >= 1) return { key: 'days', n: days };
   return { key: 'hours', n: Math.floor(minutes / 60) };
 }

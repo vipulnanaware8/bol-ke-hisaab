@@ -24,8 +24,8 @@ export function buildAiRequest(text, { items, customers }) {
 /**
  * Turn a suggestion into the same shape parseCommand() returns, checked again against the
  * shop's own items and customers. Null when nothing usable is left.
- * @param {unknown} suggestion
- * @param {{ items: object[], customers: object[] }} state
+ * @param {any} suggestion untrusted model output
+ * @param {{ items: any[], customers: any[] }} state
  * @param {string} raw the sentence
  */
 export function toParseResult(suggestion, { items, customers }, raw) {
