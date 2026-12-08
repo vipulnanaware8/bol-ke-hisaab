@@ -1,40 +1,56 @@
-// The drawn bars only — loaded lazily so the chart library never delays the first screen.
-import { Bar, BarChart, Cell, ResponsiveContainer, Tooltip, XAxis } from 'recharts';
+﻿import { useId } from 'react';
 import { formatRupees } from '../../lib/format.js';
+import { useStrings } from '../../store/ShopContext.jsx';
 
-export default function SalesBars({ days, title }) {
+export default function SalesBars({ days, selected, onSelect, labelledBy, hint }) {
+  const t = useStrings();
+  const group = useId();
+  const hintId = useId();
+  const maximum = Math.max(1, ...days.map((day) => day.total));
+
   return (
-    <ResponsiveContainer width="100%" height={200} initialDimension={{ width: 320, height: 200 }}>
-      <BarChart
-        data={days}
-        margin={{ top: 8, right: 0, bottom: 0, left: 0 }}
-        accessibilityLayer={false}
+    <>
+      <div
+        className="sales-bars"
+        role="radiogroup"
+        aria-labelledby={labelledBy}
+        aria-describedby={hintId}
       >
-        <XAxis
-          dataKey="label"
-          axisLine={{ stroke: 'var(--border)' }}
-          tickLine={false}
-          tick={{ fontSize: 12, fill: 'var(--muted)' }}
-          interval={0}
-        />
-        <Tooltip
-          cursor={{ fill: 'var(--primary-soft)', opacity: 0.6 }}
-          formatter={(value) => [formatRupees(value), title]}
-          labelStyle={{ color: 'var(--ink)', fontWeight: 600 }}
-          contentStyle={{
-            background: 'var(--surface)',
-            borderRadius: 12,
-            border: '1px solid var(--border)',
-            boxShadow: 'var(--shadow-raised)',
-            fontSize: 14,
-          }}
-        />
-        <Bar dataKey="total" radius={[6, 6, 0, 0]} maxBarSize={48} isAnimationActive={false}>
-          {days.map((day) => (
-            <Cell key={day.key} fill="var(--primary)" fillOpacity={day.isToday ? 1 : 0.85} />
-          ))}
-        </Bar>
-      </BarChart>
-    </ResponsiveContainer>
+        {days.map((day) => {
+          const fullDate = day.date.toLocaleDateString(t.locale, {
+            weekday: 'long',
+            day: 'numeric',
+            month: 'long',
+          });
+          const label = day.isToday
+            ? t.chartToday
+            : day.date.toLocaleDateString(t.locale, { weekday: 'short' });
+          return (
+            <label className="sales-day" key={day.key}>
+              <input
+                className="sales-day-input"
+                type="radio"
+                name={group}
+                checked={selected === day.key}
+                onChange={() => onSelect(day)}
+                aria-label={`${fullDate}, ${formatRupees(day.total)}`}
+              />
+              <span className="sales-day-body" aria-hidden="true">
+                <span className="sales-track">
+                  <span
+                    className="sales-bar"
+                    style={{ height: `${(day.total / maximum) * 100}%` }}
+                  />
+                </span>
+                <span className="sales-day-name">{label}</span>
+              </span>
+            </label>
+          );
+        })}
+      </div>
+      <p className="sales-hint" id={hintId}>
+        {hint}
+      </p>
+    </>
   );
 }

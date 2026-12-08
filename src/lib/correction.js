@@ -14,10 +14,12 @@ export function applyCorrection(draft, result) {
     draft.intent === 'price_update' ||
     (draft.intent === 'credit_sale' && draft.lines.length === 0);
 
-  if (result.items.length > 0 && draft.intent !== 'price_update') {
+  // A quantity of 0 (or less) is never a usable correction.
+  const items = result.items.filter((item) => item.qty > 0);
+  if (items.length > 0 && draft.intent !== 'price_update') {
     let lines = [...draft.lines];
     let key = lines.reduce((max, l) => Math.max(max, l.key), -1);
-    for (const item of result.items) {
+    for (const item of items) {
       const index = lines.findIndex((l) => l.itemId === item.itemId);
       if (index >= 0) lines[index] = { ...lines[index], qty: item.qty, unit: item.unit };
       else lines = [...lines, { ...item, key: (key += 1) }];

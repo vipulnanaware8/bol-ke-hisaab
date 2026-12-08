@@ -1,33 +1,57 @@
-// 7-day sales bar chart (FR-DASH-4). Today's bar is full primary; other days at 85%.
-import { lazy, Suspense } from 'react';
-import { Card } from '../../components/ui/Card.jsx';
-import { useNearScreen } from '../../components/ui/useNearScreen.js';
+﻿import { useId, useState } from 'react';
+import { CalendarDays } from 'lucide-react';
 import { formatRupees } from '../../lib/format.js';
-import { selectDailySales } from '../../store/selectors.js';
+import { selectDailySales, selectTodayTotals } from '../../store/selectors.js';
 import { useShop, useStrings } from '../../store/ShopContext.jsx';
-
-const SalesBars = lazy(() => import('./SalesBars.jsx'));
+import { DASHBOARD_COPY } from './dashboardCopy.js';
+import { SalesHero } from './SalesHero.jsx';
+import SalesBars from './SalesBars.jsx';
 
 export function SalesChart() {
   const t = useStrings();
-  const [chartRef, nearScreen] = useNearScreen();
-  const days = useShop(selectDailySales).map((day) => ({
-    ...day,
-    label: day.isToday ? t.chartToday : day.date.toLocaleDateString(t.locale, { weekday: 'short' }),
-  }));
-  const summary = days.map((d) => `${d.label} ${formatRupees(d.total)}`).join(', ');
+  const language = useShop((s) => s.settings.language);
+  const copy = DASHBOARD_COPY[language] || DASHBOARD_COPY.hinglish;
+  const days = useShop(selectDailySales);
+  const [selectedKey, setSelectedKey] = useState(null);
+  const day = days.find((d) => d.key === selectedKey) || days[days.length - 1];
+  const totals = useShop((s) => selectTodayTotals(s, day.date));
+  const titleId = useId();
+  const chartId = useId();
 
   return (
-    <Card title={t.chartTitle}>
-      {/* Screen readers get the numbers as text; the chart itself is visual. */}
-      <p className="sr-only">{t.chartSummary(summary)}</p>
-      <div ref={chartRef} className="h-[200px]" aria-hidden="true">
-        {nearScreen && (
-          <Suspense fallback={null}>
-            <SalesBars days={days} title={t.chartTitle} />
-          </Suspense>
-        )}
+    <section className="sales-explorer" aria-labelledby={titleId}>
+      <div className="sales-layout">
+        <SalesHero day={day} totals={totals} titleId={titleId} />
+        <div className="sales-history">
+          <h3 id={chartId} className="sales-history-title">
+            <CalendarDays size={15} aria-hidden="true" />
+            {t.chartTitle}
+          </h3>
+          <SalesBars
+            days={days}
+            selected={day.key}
+            onSelect={(d) => setSelectedKey(d.isToday ? null : d.key)}
+            labelledBy={chartId}
+            hint={copy.explore}
+          />
+        </div>
       </div>
-    </Card>
+      <dl className="sales-breakdown" aria-live="polite" aria-atomic="true">
+        <div>
+          <dt>{t.insights.cashIn}</dt>
+          <dd>
+            {formatRupees(totals.cash)} <small>{t.stats.cashDelta}</small>
+          </dd>
+        </div>
+        <div>
+          <dt>{t.insights.udhaarOut}</dt>
+          <dd>{formatRupees(totals.credit)}</dd>
+        </div>
+        <div>
+          <dt>{copy.salesCount}</dt>
+          <dd>{totals.salesCount}</dd>
+        </div>
+      </dl>
+    </section>
   );
 }

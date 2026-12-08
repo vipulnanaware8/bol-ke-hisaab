@@ -140,7 +140,12 @@ export const voiceHinglish = {
       `${amount} is entry mein nahi juda — paise mile hain to alag se bolein`,
     advanceWarning: (amount) => `Baaki se zyada jama — ${amount} advance ho jayega`,
   },
-  toast: { done: 'Ho gaya!', undo: 'Undo', undone: 'Entry hata di gayi' },
+  toast: {
+    done: 'Ho gaya!',
+    undo: 'Undo',
+    undone: 'Entry hata di gayi',
+    notSaved: 'Entry save nahi hui — matra ya rakam check kariye',
+  },
   speech: {
     credit_sale: (name, balance) => `${name} ka total udhaar ${balance} rupaye ho gaya.`,
     payment: (name, amount, balance) =>
@@ -233,6 +238,10 @@ export const screensHinglish = {
     exportExcel: 'Mahine ka hisaab (Excel)',
     monthLabel: 'Mahina',
     exportDone: 'File download ho gayi',
+    importJson: 'Backup se wapas laiye (JSON)',
+    importDone: 'Backup wapas aa gaya',
+    importBody: 'Abhi ka saara data is backup se badal jayega.',
+    importFailed: 'Yeh file Bol Ke Hisaab ka backup nahi hai',
     aboutCard: 'About',
     privacy: 'Aapka data sirf is device par rehta hai. Hum koi message nahi bhejte.',
     version: (v) => `Version ${v}`,

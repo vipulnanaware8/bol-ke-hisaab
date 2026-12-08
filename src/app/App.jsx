@@ -1,12 +1,13 @@
 // App layout (SRS 7.3): sidebar + content + voice panel on desktop, tab bar on mobile.
 // Sections are a simple state value — no router (SRS 10.3).
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { CloudOff } from 'lucide-react';
 import { Header } from './Header.jsx';
 import { Sidebar } from './Sidebar.jsx';
 import { TabBar } from './TabBar.jsx';
 import { Sheet } from '../components/ui/Sheet.jsx';
+import { ToastProvider } from '../components/ui/Toast.jsx';
 import { QuickBar } from '../features/voice/QuickBar.jsx';
 import { VoicePanel } from '../features/voice/VoicePanel.jsx';
 import { ConfirmationSheet } from '../features/commands/ConfirmationSheet.jsx';
@@ -20,7 +21,12 @@ import { SettingsPage } from '../pages/SettingsPage.jsx';
 import { ReportPage } from '../pages/ReportPage.jsx';
 import { TourCaption } from '../features/tour/TourCaption.jsx';
 import { useTour, wantsTour } from '../features/tour/useTour.js';
-import { useShop, useStorageAvailable, useStrings } from '../store/ShopContext.jsx';
+import {
+  DemoShopProvider,
+  useShop,
+  useStorageAvailable,
+  useStrings,
+} from '../store/ShopContext.jsx';
 import { useCloudSync } from '../store/useCloudSync.js';
 import { useTheme } from '../store/useTheme.js';
 import { DEMO_PHRASES } from '../lib/parser/index.js';
@@ -36,8 +42,49 @@ const PAGES = {
 const DESKTOP = '(min-width: 1024px)';
 const TYPING_TAGS = ['INPUT', 'TEXTAREA', 'SELECT', 'BUTTON'];
 
+/** The section named in the URL (?view=khata), else Home. */
+function sectionFromUrl() {
+  const view = new URLSearchParams(window.location.search).get('view');
+  return view && Object.hasOwn(PAGES, view) ? view : 'home';
+}
+
 export function App() {
-  const [section, setSection] = useState('home');
+  const [demo, setDemo] = useState(wantsTour);
+  const exitDemo = useCallback(() => {
+    const url = new URL(window.location.href);
+    url.searchParams.delete('tour');
+    window.history.replaceState(window.history.state, '', url);
+    window.speechSynthesis?.cancel();
+    setDemo(false);
+    requestAnimationFrame(() => document.getElementById('main')?.focus());
+  }, []);
+
+  useEffect(() => {
+    if (!demo) return undefined;
+    const onEscape = (event) => {
+      if (event.key !== 'Escape') return;
+      event.preventDefault();
+      event.stopPropagation();
+      exitDemo();
+    };
+    window.addEventListener('keydown', onEscape, true);
+    return () => window.removeEventListener('keydown', onEscape, true);
+  }, [demo, exitDemo]);
+
+  if (demo) {
+    return (
+      <DemoShopProvider>
+        <ToastProvider>
+          <ShopApp demo onExitDemo={exitDemo} />
+        </ToastProvider>
+      </DemoShopProvider>
+    );
+  }
+  return <ShopApp onStartDemo={() => setDemo(true)} />;
+}
+
+function ShopApp({ demo = false, onStartDemo, onExitDemo }) {
+  const [section, setSection] = useState(sectionFromUrl);
   const [params, setParams] = useState(null); // e.g. { filter: 'low' } for Stock
   const [customerSheet, setCustomerSheet] = useState({ id: null, open: false });
   const storageAvailable = useStorageAvailable();
@@ -47,7 +94,8 @@ export function App() {
   const Page = PAGES[section];
   const { toggle: toggleMic } = flow.mic;
   const cardOpen = flow.draft !== null;
-  useCloudSync();
+  const tourConfirmRef = useRef(null);
+  useCloudSync({ demo });
   useTheme();
 
   // Guided demo (/app?tour): drives the same command flow a shop owner uses.
@@ -55,8 +103,12 @@ export function App() {
     {
       navigate: (id) => {
         if (flow.voiceOpen) flow.closeVoice();
+        setCustomerSheet({ id: null, open: false });
         navigate(id);
+        window.scrollTo(0, 0);
       },
+      canAdvance: (step) =>
+        step !== 0 || Boolean(tourConfirmRef.current && !tourConfirmRef.current.disabled),
       run: flow.run,
       confirm: () => flow.draft && flow.confirm(),
       ask: (question) => {
@@ -65,13 +117,31 @@ export function App() {
         if (!window.matchMedia?.(DESKTOP).matches) flow.showVoice();
       },
     },
-    { autoStart: wantsTour() },
+    { autoStart: demo },
   );
+  const controls = demo ? <TourCaption tour={tour} onExit={onExitDemo} /> : null;
+  const tourBill = demo && tour.step === 0;
 
+  // Each section gets a history entry (?view=…), so the phone's Back button moves between
+  // sections instead of leaving the app, and a refresh stays on the same screen.
   function navigate(id, options = null) {
     setParams(options);
     setSection(id);
+    if (demo || id === sectionFromUrl()) return;
+    const url = new URL(window.location.href);
+    if (id === 'home') url.searchParams.delete('view');
+    else url.searchParams.set('view', id);
+    window.history.pushState({ section: id }, '', url);
   }
+
+  useEffect(() => {
+    const onPopState = () => {
+      setParams(null);
+      setSection(sectionFromUrl());
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
 
   // Customer sheet opens from Khata, the dashboard and answers (FR-KHATA-2).
   function openCustomer(id) {
@@ -113,6 +183,9 @@ export function App() {
           </p>
         )}
         <div className="mx-auto max-w-[720px] px-4 pb-[calc(152px+env(safe-area-inset-bottom))] sm:px-6 lg:max-w-[760px] lg:px-8 lg:pb-12">
+          {demo && !cardOpen && !flow.voiceOpen && (
+            <div className="sticky top-0 z-30 bg-bg py-2">{controls}</div>
+          )}
           <Header />
           <main id="main" tabIndex={-1} className="outline-none">
             {/* 200 ms fade/slide between sections (FR-NAV-5); only fades under reduced motion */}
@@ -128,7 +201,7 @@ export function App() {
                   onNavigate={navigate}
                   onOpenCustomer={openCustomer}
                   onTry={() => flow.run(DEMO_PHRASES[0])}
-                  onTour={tour.start}
+                  onTour={onStartDemo}
                   params={params}
                 />
               </motion.div>
@@ -142,16 +215,36 @@ export function App() {
         aria-label={t.voice.panel}
         className="sticky top-0 hidden h-dvh overflow-y-auto bg-panel text-panel-text lg:block"
       >
-        <VoicePanel flow={flow} onOpenCustomer={openCustomer} />
+        <VoicePanel
+          flow={flow}
+          onOpenCustomer={openCustomer}
+          answerFirst={demo && tour.step === 2}
+        />
       </aside>
 
       {/* Mobile: the same panel as a full-height sheet from the quick bar */}
-      <Sheet open={flow.voiceOpen} onClose={flow.closeVoice} label={t.voice.panel} dark full>
-        <VoicePanel flow={flow} onOpenCustomer={openCustomer} />
+      <Sheet
+        open={flow.voiceOpen}
+        onClose={flow.closeVoice}
+        label={t.voice.panel}
+        header={controls}
+        dark
+        full
+      >
+        <VoicePanel
+          flow={flow}
+          onOpenCustomer={openCustomer}
+          answerFirst={demo && tour.step === 2}
+        />
       </Sheet>
 
-      <TourCaption tour={tour} />
-      <ConfirmationSheet flow={flow} />
+      <ConfirmationSheet
+        flow={tourBill ? { ...flow, cancel: onExitDemo } : flow}
+        tourHeader={controls}
+        tourConfirmRef={tourConfirmRef}
+        onTourConfirm={tourBill ? tour.next : undefined}
+        onTourEdit={tourBill ? tour.pause : undefined}
+      />
       <CustomerSheet
         customerId={customerSheet.id}
         open={customerSheet.open}

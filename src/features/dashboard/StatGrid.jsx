@@ -1,5 +1,4 @@
-// Sales hero + Udhaar and Low stock cards (FR-DASH-2). Udhaar opens Khata, Low stock
-// opens Stock (FR-DASH-7). Today's cash lives inside the hero.
+// Shortcuts to the outstanding balances and the low-stock list.
 import { NotebookPen, PackageX } from 'lucide-react';
 import { StatCard } from '../../components/ui/StatCard.jsx';
 import { formatRupees } from '../../lib/format.js';
@@ -9,7 +8,6 @@ import {
   selectUdhaarPending,
 } from '../../store/selectors.js';
 import { useShop, useStrings } from '../../store/ShopContext.jsx';
-import { SalesHero } from './SalesHero.jsx';
 
 export function StatGrid({ onNavigate }) {
   const t = useStrings();
@@ -18,10 +16,7 @@ export function StatGrid({ onNavigate }) {
   const lowStock = useShop(selectLowStockItems).length;
 
   return (
-    <div className="grid grid-cols-2 gap-4 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)]">
-      <div className="col-span-2 xl:col-span-1">
-        <SalesHero />
-      </div>
+    <div className="dashboard-shortcuts grid grid-cols-2 gap-3">
       <StatCard
         icon={NotebookPen}
         tone="danger"

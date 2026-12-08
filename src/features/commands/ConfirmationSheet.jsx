@@ -13,6 +13,7 @@ import {
   stockWarnings,
 } from '../../lib/ledger.js';
 import { useShop, useStrings } from '../../store/ShopContext.jsx';
+import { MAX_AMOUNT } from '../../store/reducer.js';
 import { CardSummary } from './CardSummary.jsx';
 import { CustomerRow } from './CustomerRow.jsx';
 import { IntentSwitch } from './IntentSwitch.jsx';
@@ -20,7 +21,7 @@ import { LineItemRow } from './LineItemRow.jsx';
 import { PriceCard } from './PriceCard.jsx';
 import { VoiceFix } from './VoiceFix.jsx';
 
-export function ConfirmationSheet({ flow }) {
+export function ConfirmationSheet({ flow, tourHeader, tourConfirmRef, onTourConfirm, onTourEdit }) {
   const t = useStrings();
   const { items, customers, transactions } = useShop();
   const [done, setDone] = useState(false);
@@ -28,7 +29,10 @@ export function ConfirmationSheet({ flow }) {
   if (!draft) return <Sheet open={false} onClose={flow.cancel} label={t.card.title} />;
 
   const { intent, lines } = draft;
-  const update = (patch) => setDraft({ ...draft, ...patch });
+  const update = (patch) => {
+    onTourEdit?.();
+    setDraft({ ...draft, ...patch });
+  };
 
   if (intent === 'price_update') {
     const item = items.find((i) => i.id === lines[0]?.itemId);
@@ -97,10 +101,17 @@ export function ConfirmationSheet({ flow }) {
   let reason = null;
   if (needsCustomer && !draft.customerId) reason = t.card.reasons.customer;
   else if (amountOnly && !(total > 0)) reason = t.card.reasons.amount;
+  else if (total > MAX_AMOUNT) reason = t.card.reasons.amount;
   else if (!amountOnly && lines.length === 0) reason = t.card.reasons.items;
+  else if (!amountOnly && lines.some((l) => !(l.qty > 0))) reason = t.card.reasons.items;
 
   function handleConfirm() {
     if (reason || done) return;
+    // The tour's Next button, timer and bill button share one transition and one commit.
+    if (onTourConfirm) {
+      onTourConfirm();
+      return;
+    }
     setDone(true); // check mark for 600 ms, then save and close (FR-CONF-9)
     setTimeout(() => {
       setDone(false);
@@ -117,7 +128,13 @@ export function ConfirmationSheet({ flow }) {
   }
 
   return (
-    <Sheet open onClose={flow.cancel} label={t.card.title} onKeyDown={handleKeyDown}>
+    <Sheet
+      open
+      onClose={flow.cancel}
+      label={t.card.title}
+      onKeyDown={handleKeyDown}
+      header={tourHeader}
+    >
       <div className="flex flex-col gap-4 px-4 pt-2 pb-6 sm:px-6">
         <div className="flex items-center justify-between gap-2">
           <Badge intent={intent}>{t.intent[intent]}</Badge>
@@ -190,6 +207,7 @@ export function ConfirmationSheet({ flow }) {
             size="lg"
             className={`sm:min-w-56 ${done ? 'bg-success hover:bg-success' : ''}`}
             disabled={Boolean(reason)}
+            ref={tourConfirmRef}
             onClick={handleConfirm}
             data-autofocus
           >

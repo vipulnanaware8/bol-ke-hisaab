@@ -141,7 +141,12 @@ const voiceMr = {
       `${amount} या नोंदीत जोडले नाही — पैसे मिळाले असतील तर वेगळे सांगा`,
     advanceWarning: (amount) => `बाकीपेक्षा जास्त जमा — ${amount} आगाऊ होईल`,
   },
-  toast: { done: 'झाले!', undo: 'परत घ्या', undone: 'नोंद काढून टाकली' },
+  toast: {
+    done: 'झाले!',
+    undo: 'परत घ्या',
+    undone: 'नोंद काढून टाकली',
+    notSaved: 'नोंद जतन झाली नाही — प्रमाण किंवा रक्कम तपासा',
+  },
   speech: {
     credit_sale: (name, balance) => `${name} यांची एकूण उधारी ${balance} रुपये झाली.`,
     payment: (name, amount, balance) =>
@@ -225,6 +230,10 @@ const screensMr = {
     exportExcel: 'महिन्याचा हिशोब (Excel)',
     monthLabel: 'महिना',
     exportDone: 'फाइल डाउनलोड झाली',
+    importJson: 'बॅकअपमधून परत आणा (JSON)',
+    importDone: 'बॅकअप परत आला',
+    importBody: 'सध्याचा सर्व डेटा या बॅकअपने बदलला जाईल.',
+    importFailed: 'ही फाइल बोल के हिसाबचा बॅकअप नाही',
     aboutCard: 'माहिती',
     privacy: 'तुमचा डेटा फक्त याच डिव्हाइसवर राहतो. आम्ही कोणताही मेसेज पाठवत नाही.',
     version: (v) => `आवृत्ती ${v}`,

@@ -81,4 +81,20 @@ describe('typed command workflow', () => {
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
     expect(savedShop().transactions).toHaveLength(count);
   });
+
+  it('a zero quantity cannot be confirmed, so the app never claims a save that did not happen', async () => {
+    const { user } = renderApp();
+    await typeCommand(user, '0 Maggi becha');
+    const confirm = await screen.findByRole('button', { name: t.card.confirm('₹0') });
+    expect(confirm).toBeDisabled();
+  });
+
+  it('Back moves between sections instead of leaving the app', async () => {
+    const { user } = renderApp();
+    const [khata] = screen.getAllByRole('button', { name: t.nav.khata });
+    await user.click(khata);
+    expect(new URLSearchParams(window.location.search).get('view')).toBe('khata');
+    window.history.back();
+    await waitFor(() => expect(new URLSearchParams(window.location.search).get('view')).toBe(null));
+  });
 });

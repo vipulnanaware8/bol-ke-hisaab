@@ -2,8 +2,10 @@
 // hands-free guided demo.
 import { act, renderHook, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { StrictMode } from 'react';
+import { createSeedState } from '../../src/data/seed.js';
 import { TOUR_STEPS, useTour, wantsTour } from '../../src/features/tour/useTour.js';
-import { renderApp, t } from './render.jsx';
+import { renderApp, savedShop, t } from './render.jsx';
 
 async function goTo(user, section) {
   await user.click(screen.getAllByRole('button', { name: t.nav[section] })[0]);
@@ -84,6 +86,27 @@ describe('guided demo', () => {
     expect(wantsTour('?foo=1')).toBe(false);
   });
 
+  it('lets a judge edit and confirm a sample bill without changing the saved shop', async () => {
+    const owner = createSeedState();
+    owner.settings.shopName = 'My saved shop';
+    window.history.replaceState(null, '', '/app?tour');
+    const { user } = renderApp(owner);
+    const dialog = await screen.findByRole('dialog', { name: t.card.title });
+    await user.click(within(dialog).getByRole('button', { name: t.card.more('Sugar') }));
+    await user.click(within(dialog).getByRole('button', { name: t.card.more('Sugar') }));
+    expect(within(dialog).getByRole('button', { name: t.tour.resume })).toBeVisible();
+    await user.click(within(dialog).getByRole('button', { name: /Confirm ₹145/ }));
+    expect(await screen.findByText(t.tour.captions[1])).toBeVisible();
+    expect(await screen.findByRole('button', { name: /Ramesh Patil.*khata/ })).toHaveTextContent(
+      '₹385',
+    );
+    expect(savedShop()).toEqual(owner);
+    await user.keyboard('{Escape}');
+    expect(await screen.findByText(owner.settings.shopName)).toBeVisible();
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(window.location.search).toBe('');
+  });
+
   it('walks every step in order, then finishes', () => {
     vi.useFakeTimers();
     const calls = [];
@@ -93,10 +116,18 @@ describe('guided demo', () => {
       confirm: () => calls.push('confirm'),
       ask: (q) => calls.push(`ask:${q}`),
     };
-    const { result } = renderHook(() => useTour(actions));
+    const { result } = renderHook(() => useTour(actions), { wrapper: StrictMode });
     expect(result.current.active).toBe(false);
     act(() => result.current.start());
-    for (const step of TOUR_STEPS) {
+    act(() => vi.advanceTimersByTime(4000));
+    act(() => result.current.togglePlayback());
+    act(() => vi.advanceTimersByTime(60000));
+    expect(result.current.step).toBe(0);
+    act(() => result.current.togglePlayback());
+    act(() => vi.advanceTimersByTime(TOUR_STEPS[0].ms - 4001));
+    expect(result.current.step).toBe(0);
+    act(() => vi.advanceTimersByTime(1));
+    for (const step of TOUR_STEPS.slice(1)) {
       act(() => vi.advanceTimersByTime(step.ms));
     }
     expect(result.current.done).toBe(true);
@@ -110,7 +141,7 @@ describe('guided demo', () => {
       'go:stock',
       'go:report',
     ]);
-    act(() => vi.advanceTimersByTime(5000));
+    act(() => result.current.stop());
     expect(result.current.active).toBe(false);
   });
 });

@@ -6,10 +6,28 @@ import { shopReducer } from './reducer.js';
 import { getBrowserStorage, loadState, saveState } from './persistence.js';
 import { STRINGS } from '../i18n/strings.js';
 import { useToast } from '../components/ui/Toast.jsx';
+import { createSeedState } from '../data/seed.js';
 
 const StateContext = createContext(null);
 const DispatchContext = createContext(null);
 const StorageContext = createContext(true);
+
+/** The tour uses the same ledger reducer in memory, with the visitor's display preferences. */
+export function DemoShopProvider({ children }) {
+  const { language, muted, quiet, theme } = useShop((s) => s.settings);
+  const [state, dispatch] = useReducer(shopReducer, null, () => {
+    const seed = createSeedState();
+    return {
+      ...seed,
+      settings: { ...seed.settings, language, muted, quiet, theme, onboarded: true },
+    };
+  });
+  return (
+    <StateContext.Provider value={state}>
+      <DispatchContext.Provider value={dispatch}>{children}</DispatchContext.Provider>
+    </StateContext.Provider>
+  );
+}
 
 export function ShopProvider({ children }) {
   // Load once on first render: saved data, or seed data on first run / corrupt data.

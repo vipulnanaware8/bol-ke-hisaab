@@ -1,49 +1,78 @@
-// Caption bar for the guided demo: what is happening, step n of N, a progress bar and Stop.
-// Announced politely to screen readers; sits above the mobile tab bar and dialogs.
-import { CirclePlay, X } from 'lucide-react';
+import { ArrowRight, Check, Pause, Play, Store, X } from 'lucide-react';
 import { useStrings } from '../../store/ShopContext.jsx';
+import { TOUR_STEPS } from './useTour.js';
+import './tour.css';
 
-export function TourCaption({ tour }) {
-  const t = useStrings();
-  const s = t.tour;
+export function TourCaption({ tour, onExit }) {
+  const { tour: s } = useStrings();
   if (!tour.active) return null;
-  const caption = tour.done ? s.done : s.captions[tour.step];
-  const progress = tour.done ? 1 : (tour.step + 1) / tour.total;
+  const Playback = tour.paused ? Play : Pause;
+  const playbackLabel = tour.paused ? s.resume : s.pause;
 
   return (
-    <div className="pointer-events-none fixed inset-x-0 top-3 z-[70] flex justify-center px-3 print:hidden">
-      <div
-        role="status"
-        aria-live="polite"
-        className="pointer-events-auto flex w-full max-w-[560px] flex-col gap-2 rounded-lg bg-panel p-3 text-panel-text shadow-raised"
-      >
-        <div className="flex items-center gap-3">
-          <CirclePlay size={22} className="shrink-0 text-primary" aria-hidden="true" />
-          <p className="min-w-0 flex-1 text-body font-semibold">
-            {!tour.done && (
-              <span className="mr-2 text-small font-medium text-panel-muted">
-                {s.step(tour.step + 1, tour.total)}
-              </span>
-            )}
-            {caption}
+    <section
+      className="tour-player shrink-0 rounded-lg bg-panel px-3 py-2 text-panel-text shadow-card print:hidden"
+      aria-label={s.sample}
+    >
+      <div className="flex items-start justify-between gap-2">
+        <div role="status" aria-live="polite" aria-atomic="true" className="pt-1">
+          <p className="flex flex-wrap items-center gap-x-2 text-caption font-semibold text-panel-muted">
+            <Store size={14} aria-hidden="true" />
+            <span>{s.sample}</span>
+            <span aria-hidden="true">·</span>
+            <span>{s.step(Math.min(tour.step + 1, tour.total), tour.total)}</span>
           </p>
+          <p className="mt-1 text-small font-semibold">
+            {tour.done ? s.done : s.captions[tour.step]}
+          </p>
+        </div>
+        <button
+          type="button"
+          className="tour-icon"
+          onClick={onExit}
+          aria-label={s.stop}
+          title={s.stop}
+        >
+          <X size={17} aria-hidden="true" />
+        </button>
+      </div>
+      <div className="mt-1.5 flex items-center gap-2">
+        <div className="flex min-w-10 flex-1 gap-1" aria-hidden="true">
+          {TOUR_STEPS.map(({ ms }, i) => (
+            <span key={i} className="h-1 flex-1 overflow-hidden rounded-full bg-white/25">
+              {i <= tour.step && (
+                <span
+                  className={i === tour.step ? 'tour-fill' : 'block h-full bg-panel-text'}
+                  style={{
+                    animationDuration: `${ms}ms`,
+                    animationPlayState: tour.paused ? 'paused' : 'running',
+                  }}
+                />
+              )}
+            </span>
+          ))}
+        </div>
+        {!tour.done && (
           <button
             type="button"
-            onClick={tour.stop}
-            aria-label={s.stop}
-            title={s.stop}
-            className="grid size-11 shrink-0 place-items-center rounded-full hover:bg-white/10"
+            className="tour-icon"
+            data-autofocus
+            onClick={tour.togglePlayback}
+            aria-label={playbackLabel}
+            title={playbackLabel}
           >
-            <X size={20} aria-hidden="true" />
+            <Playback size={18} aria-hidden="true" />
           </button>
-        </div>
-        <div className="h-1 overflow-hidden rounded-full bg-white/15" aria-hidden="true">
-          <div
-            className="h-full rounded-full bg-primary transition-[width] duration-500"
-            style={{ width: `${progress * 100}%` }}
-          />
-        </div>
+        )}
+        <button type="button" className="tour-next" onClick={tour.done ? onExit : tour.next}>
+          {tour.done ? s.openShop : tour.step + 1 === tour.total ? s.finish : s.next}
+          {tour.step + 1 >= tour.total ? (
+            <Check size={16} aria-hidden="true" />
+          ) : (
+            <ArrowRight size={16} aria-hidden="true" />
+          )}
+        </button>
       </div>
-    </div>
+    </section>
   );
 }

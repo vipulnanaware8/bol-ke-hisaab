@@ -1,0 +1,310 @@
+.shop-counter {
+  --counter-ink: #1c3129;
+  --counter-green: #165744;
+  --counter-paper: #faf5e8;
+  isolation: isolate;
+  position: relative;
+  width: 100%;
+  max-width: 30.5rem;
+  min-width: 0;
+  margin-inline: auto;
+  scroll-margin-top: 5rem;
+  border: 1px solid #e6dfbf;
+  border-radius: 1.15rem;
+  color: var(--counter-ink);
+  background: var(--counter-paper);
+  box-shadow:
+    0 1.6rem 3.5rem -1.6rem #041d17b3,
+    0 0.2rem 0 #c0bca5;
+  font-family: var(--font-landing);
+  color-scheme: light;
+}
+
+.counter-awning {
+  height: 1.25rem;
+  border-radius: 1.1rem 1.1rem 0 0;
+  background: repeating-linear-gradient(90deg, #eee6bc 0 8.3333%, #457c60 8.3333% 16.6667%);
+  mask-image:
+    linear-gradient(black calc(100% - 0.4rem), transparent 0),
+    radial-gradient(ellipse 52% 0.48rem at 50% calc(100% - 0.45rem), black 96%, transparent);
+  mask-size:
+    100% 100%,
+    8.33333% 100%;
+}
+
+.counter-header,
+.counter-actions,
+.counter-row,
+.counter-total {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.counter-header {
+  padding: 1.15rem 1.45rem 0;
+}
+.counter-kicker {
+  margin: 0 0 0.23rem;
+  font-size: 0.66rem;
+  line-height: 1.2;
+  font-weight: 800;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: #47614e;
+}
+.shop-counter .counter-header h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.65rem, 3.1vw, 2.18rem);
+  font-weight: 650;
+  letter-spacing: -0.035em;
+  line-height: 1.12;
+  color: var(--counter-ink);
+}
+.counter-store {
+  color: #487258;
+  flex: none;
+}
+.counter-body {
+  padding: 0.95rem 1.45rem 1.25rem;
+}
+
+.counter-choices {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.28rem;
+  border: 1px solid #d8d4bd;
+  border-radius: 0.72rem;
+  padding: 0.22rem;
+  background: #ebe8d9;
+}
+.counter-choices button,
+.counter-confirm {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.42rem;
+  min-height: 2.5rem;
+  line-height: 1.2;
+  font-family: inherit;
+  font-size: 0.83rem;
+  font-weight: 750;
+  border: 0;
+  border-radius: 0.5rem;
+  cursor: pointer;
+  transition:
+    color 150ms ease,
+    background-color 150ms ease,
+    transform 150ms ease;
+}
+.counter-choices button {
+  color: #445444;
+  background: transparent;
+}
+.counter-choices button:hover {
+  color: var(--counter-green);
+  background: #dedfca;
+}
+.counter-choices button[aria-pressed='true'] {
+  color: #fffdf5;
+  background: var(--counter-green);
+  box-shadow: 0 2px 4px #102b1d24;
+}
+.shop-counter button:focus-visible {
+  outline: 3px solid #a94511;
+  outline-offset: 2px;
+}
+.counter-entry {
+  animation: counter-arrive 220ms ease-out both;
+}
+.counter-phrase {
+  display: flex;
+  align-items: center;
+  gap: 0.82rem;
+  min-height: 4.3rem;
+  padding: 0.72rem 0.1rem;
+}
+.counter-phrase p {
+  color: #344b3d;
+  margin: 0;
+  font-size: 0.94rem;
+  font-weight: 650;
+  line-height: 1.45;
+}
+.counter-wave {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2.3rem;
+  height: 2.3rem;
+  border: 1px solid #cad8bc;
+  border-radius: 50%;
+  color: #265d45;
+  background: #e3ead4;
+}
+.counter-receipt {
+  position: relative;
+  margin-bottom: 0.45rem;
+  border: 1px solid #dbd6bd;
+  border-bottom: none;
+  border-radius: 0.5rem 0.5rem 0 0;
+  padding: 0.85rem 1.05rem 0.65rem;
+  background: #fffdf6;
+  filter: drop-shadow(0 0.15rem 0.1rem #3e44200b);
+}
+.counter-receipt::after {
+  content: '';
+  position: absolute;
+  inset: 100% -1px auto;
+  height: 0.4rem;
+  background:
+    linear-gradient(135deg, #fffdf6 32%, transparent 33%) 0 0/0.8rem 0.8rem repeat-x,
+    linear-gradient(225deg, #fffdf6 32%, transparent 33%) 0 0/0.8rem 0.8rem repeat-x;
+  filter: drop-shadow(0 1px 0 #dbd6bd);
+}
+.counter-receipt-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+  min-height: 1.1rem;
+  margin-bottom: 0.35rem;
+}
+.counter-stamp {
+  padding: 0.12rem 0.36rem;
+  border: 1px solid #5f7f66;
+  border-radius: 0.2rem;
+  color: #275c42;
+  font-size: 0.6rem;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  transform: rotate(-3deg);
+  animation: counter-stamp-in 180ms ease-out;
+}
+@keyframes counter-stamp-in {
+  from {
+    opacity: 0;
+    transform: scale(1.18) rotate(-5deg);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) rotate(-3deg);
+  }
+}
+.counter-receipt h3 {
+  margin: 0;
+  color: #34533f;
+  font-size: 0.7rem;
+  line-height: 1.35;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.counter-receipt dl,
+.counter-receipt dd {
+  margin: 0;
+}
+.counter-row {
+  color: #495344;
+  font-size: 0.84rem;
+  line-height: 1.6;
+}
+.counter-row dd,
+.counter-total dd {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.counter-total {
+  margin-top: 0.44rem;
+  border-top: 1px dashed #a3aa91;
+  padding-top: 0.42rem;
+  line-height: 1.1;
+}
+.counter-total dt {
+  font-size: 0.84rem;
+  font-weight: 750;
+}
+.counter-total dd {
+  font-family: var(--font-display);
+  font-size: 1.62rem;
+  font-weight: 700;
+}
+.counter-actions {
+  padding-top: 0.68rem;
+}
+.counter-result {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: #586451;
+  font-size: 0.76rem;
+  font-weight: 650;
+  line-height: 1.4;
+  margin: 0;
+}
+.counter-result.saved {
+  color: #185a3e;
+}
+.counter-result svg {
+  flex: none;
+}
+.counter-confirm {
+  flex: none;
+  min-height: 2.65rem;
+  padding: 0.45rem 0.9rem;
+  border-radius: 0.55rem;
+  color: #fffdf4;
+  background: var(--counter-green);
+}
+.counter-confirm:hover {
+  background: #0e4434;
+}
+.counter-confirm:active {
+  transform: translateY(1px);
+}
+.counter-arrow {
+  transition: transform 150ms ease;
+}
+.counter-confirm:hover .counter-arrow {
+  transform: translateX(2px);
+}
+@keyframes counter-arrive {
+  from {
+    opacity: 0.6;
+    transform: translateY(0.22rem);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@media (max-width: 420px) {
+  .counter-header {
+    padding-inline: 1rem;
+  }
+  .counter-body {
+    padding-inline: 1rem;
+  }
+  .counter-choices button {
+    gap: 0.3rem;
+  }
+  .counter-phrase {
+    min-height: 4.85rem;
+  }
+  .counter-confirm {
+    padding-inline: 0.75rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .counter-entry {
+    animation: none;
+  }
+  .shop-counter button,
+  .counter-arrow {
+    transition: none;
+  }
+}

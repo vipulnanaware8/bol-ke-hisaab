@@ -3,6 +3,7 @@
 
 import { useCallback, useState } from 'react';
 import { parseCommand, parseCorrection } from '../../lib/parser/index.js';
+import { sharedExample } from '../../data/counterPhrases.js';
 import { answerQuery } from '../../lib/queries.js';
 import {
   balanceAfter,
@@ -12,7 +13,8 @@ import {
   linesTotal,
   priceLines,
 } from '../../lib/ledger.js';
-import { findCustomerByName } from '../../lib/validate.js';
+import { findCustomerByName, isValidPrice } from '../../lib/validate.js';
+import { isValidTransaction } from '../../store/reducer.js';
 import { buildPromise, daysUntil } from '../../lib/promises.js';
 import { applyCorrection } from '../../lib/correction.js';
 import { newId } from '../../lib/ids.js';
@@ -47,7 +49,7 @@ export function useCommandFlow() {
   const { speak, cancel: cancelSpeech } = useSpeechSynthesis();
   const { language, muted, quiet } = state.settings;
 
-  const [text, setText] = useState('');
+  const [text, setText] = useState(() => sharedExample(window.location.search));
   const [draft, setDraft] = useState(null);
   const [answer, setAnswer] = useState(null); // { kind: 'answer'|'unknown', ... }
   const [voiceOpen, setVoiceOpen] = useState(false); // mobile voice sheet
@@ -177,6 +179,10 @@ export function useCommandFlow() {
     if (draft.intent === 'price_update') {
       const item = state.items.find((i) => i.id === draft.lines[0].itemId);
       const price = Math.round(draft.amount * 100) / 100;
+      if (!item || !(price > 0) || !isValidPrice(price)) {
+        showToast({ type: 'error', message: t.toast.notSaved });
+        return;
+      }
       dispatch({ type: 'SET_PRICE', payload: { itemId: item.id, price } });
       setDraft(null);
       undoable(t.price.saved(item.name, price), {
@@ -187,6 +193,11 @@ export function useCommandFlow() {
       return;
     }
     const tx = buildTransaction(draft, state.items, { id: newId('t') });
+    // Never say "Ho gaya" for an entry the books would refuse (e.g. 0 quantity, no customer).
+    if (!isValidTransaction(state, tx)) {
+      showToast({ type: 'error', message: t.toast.notSaved });
+      return;
+    }
     const customer = state.customers.find((c) => c.id === tx.customerId);
     const before = customer ? computeBalances(state.customers, state.transactions)[customer.id] : 0;
     const sentence = resultSentence(t, tx, {
@@ -202,7 +213,7 @@ export function useCommandFlow() {
       undo: () => dispatch({ type: 'UNDO_TX', payload: tx.id }),
       undoneMessage: t.toast.undone,
     });
-  }, [draft, state, t, language, dispatch, undoable]);
+  }, [draft, state, t, language, dispatch, undoable, showToast]);
 
   /** Add the unknown name from the command as a new customer and select it.
    *  If someone with that name already exists, select them instead of adding a duplicate. */

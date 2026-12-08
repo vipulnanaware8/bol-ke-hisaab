@@ -31,7 +31,16 @@ function Layer({ children }) {
   );
 }
 
-export function Sheet({ open, onClose, label, dark = false, full = false, onKeyDown, children }) {
+export function Sheet({
+  open,
+  onClose,
+  label,
+  dark = false,
+  full = false,
+  onKeyDown,
+  header,
+  children,
+}) {
   const panelRef = useRef(null);
   const dragControls = useDragControls();
   const isDesktop =
@@ -122,6 +131,7 @@ export function Sheet({ open, onClose, label, dark = false, full = false, onKeyD
                 className={`h-1.5 w-10 rounded-full ${dark ? 'bg-panel-muted/50' : 'bg-border'}`}
               />
             </div>
+            {header}
             <div className="min-h-0 flex-1 overflow-y-auto">{children}</div>
           </motion.div>
         </Layer>

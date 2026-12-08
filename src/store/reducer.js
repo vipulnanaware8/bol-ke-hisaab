@@ -7,27 +7,53 @@ import { findCustomerByName, isValidPrice, sanitizeSettings } from '../lib/valid
 
 const isRecord = (value) => value !== null && typeof value === 'object';
 
-function isValidTransaction(tx) {
+/** Largest single entry (₹1 crore). Anything bigger is a mis-hearing, not a kirana bill. */
+export const MAX_AMOUNT = 10_000_000;
+/** Customer fields the app may change after creation (e.g. the Telegram invite flag). */
+const CUSTOMER_CHANGES = ['telegramInvited'];
+
+/**
+ * A transaction the books can safely hold: known type, a sane amount, a known customer where
+ * one is needed, and only known items with positive quantities. Exported so the UI can check an
+ * entry before it promises the owner it was saved.
+ */
+export function isValidTransaction(state, tx) {
+  const needsCustomer = tx?.type === 'credit_sale' || tx?.type === 'payment';
   return (
     isRecord(tx) &&
     typeof tx.id === 'string' &&
     ['credit_sale', 'cash_sale', 'payment', 'stock_in'].includes(tx.type) &&
     Number.isFinite(tx.amount) &&
     tx.amount >= 0 &&
+    tx.amount <= MAX_AMOUNT &&
     // Money-only entries must move money; a ₹0 payment or udhaar is a mistake.
     (tx.type !== 'payment' || tx.amount > 0) &&
-    (tx.lines === undefined || (Array.isArray(tx.lines) && tx.lines.every(isValidLine)))
+    (tx.type !== 'credit_sale' || tx.amount > 0) &&
+    (!needsCustomer || state.customers.some((c) => c.id === tx.customerId)) &&
+    (tx.lines === undefined ||
+      (Array.isArray(tx.lines) && tx.lines.every((line) => isValidLine(state, line))))
   );
 }
 
-/** A priced line: a known shape with a positive, finite quantity (never negative stock moves). */
-function isValidLine(line) {
+/** A priced line: a known item with a positive, finite quantity (never negative stock moves). */
+function isValidLine(state, line) {
   return (
     isRecord(line) &&
     typeof line.itemId === 'string' &&
+    state.items.some((item) => item.id === line.itemId) &&
     Number.isFinite(line.qty) &&
     line.qty > 0 &&
     (line.subtotal === undefined || (Number.isFinite(line.subtotal) && line.subtotal >= 0))
+  );
+}
+
+function isValidPromise(state, promise) {
+  return (
+    isRecord(promise) &&
+    typeof promise.id === 'string' &&
+    typeof promise.due === 'string' &&
+    /^\d{4}-\d{2}-\d{2}$/.test(promise.due) &&
+    state.customers.some((c) => c.id === promise.customerId)
   );
 }
 
@@ -49,20 +75,31 @@ function isNewCustomer(state, customer) {
 export function shopReducer(state, action) {
   switch (action.type) {
     case 'CONFIRM_TX':
-      return isValidTransaction(action.payload) ? applyTransaction(state, action.payload) : state;
+      return isValidTransaction(state, action.payload)
+        ? applyTransaction(state, action.payload)
+        : state;
     case 'UNDO_TX':
       return undoLast(state, action.payload);
     case 'ADD_CUSTOMER': // names are unique (case and spaces ignored) so voice matching stays clear
       if (!isNewCustomer(state, action.payload)) return state;
       return { ...state, customers: [...state.customers, action.payload] };
-    case 'UPDATE_CUSTOMER': // e.g. WhatsApp number + consent for reminders
+    case 'UPDATE_CUSTOMER': {
+      // Only whitelisted boolean flags; names and balances never change this way.
+      const changes = Object.fromEntries(
+        Object.entries(action.payload?.changes ?? {}).filter(
+          ([key, value]) => CUSTOMER_CHANGES.includes(key) && typeof value === 'boolean',
+        ),
+      );
+      if (Object.keys(changes).length === 0) return state;
       return {
         ...state,
         customers: state.customers.map((c) =>
-          c.id === action.payload.id ? { ...c, ...action.payload.changes } : c,
+          c.id === action.payload.id ? { ...c, ...changes } : c,
         ),
       };
+    }
     case 'ADD_PROMISE': // one open promise per customer; the newest replaces the old one
+      if (!isValidPromise(state, action.payload)) return state;
       return {
         ...state,
         promises: [

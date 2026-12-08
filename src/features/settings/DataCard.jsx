@@ -1,7 +1,7 @@
 // Data: reset demo data with a confirm dialog (FR-SET-4), export as JSON (FR-SET-5),
 // download a month's hisaab as an Excel sheet.
-import { useState } from 'react';
-import { Download, FileSpreadsheet, RotateCcw } from 'lucide-react';
+import { useRef, useState } from 'react';
+import { Download, FileSpreadsheet, RotateCcw, Upload } from 'lucide-react';
 import { Button } from '../../components/ui/Button.jsx';
 import { Card } from '../../components/ui/Card.jsx';
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog.jsx';
@@ -10,6 +10,7 @@ import { createSeedState } from '../../data/seed.js';
 import { dayKey } from '../../lib/format.js';
 import { buildMonthSheets, monthKey } from '../../lib/monthReport.js';
 import { buildXlsx } from '../../lib/xlsx.js';
+import { parseBackup } from '../../store/persistence.js';
 import { useShop, useShopDispatch, useStrings } from '../../store/ShopContext.jsx';
 
 export function DataCard() {
@@ -19,6 +20,8 @@ export function DataCard() {
   const { showToast } = useToast();
   const [confirming, setConfirming] = useState(false);
   const [month, setMonth] = useState(() => monthKey(new Date()));
+  const [restoring, setRestoring] = useState(null); // a parsed backup waiting for confirmation
+  const fileRef = useRef(null);
   const s = t.settingsScreen;
 
   function reset() {
@@ -41,6 +44,22 @@ export function DataCard() {
   function exportJson() {
     const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
     download(blob, `bol-ke-hisaab-${dayKey(new Date())}.json`);
+  }
+
+  // Restore a JSON backup: checked and migrated like saved data, then confirmed by the owner.
+  async function pickBackup(event) {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file) return;
+    const backup = file.size <= 5_000_000 ? parseBackup(await file.text()) : null;
+    if (backup) setRestoring(backup);
+    else showToast({ type: 'error', message: s.importFailed });
+  }
+
+  function restore() {
+    dispatch({ type: 'RESET', payload: restoring });
+    setRestoring(null);
+    showToast({ type: 'success', message: s.importDone });
   }
 
   // Month hisaab as an Excel workbook: Summary, Daily, Transactions, Khata.
@@ -75,6 +94,19 @@ export function DataCard() {
           <Download size={20} aria-hidden="true" />
           {s.exportJson}
         </Button>
+        <Button variant="secondary" onClick={() => fileRef.current?.click()}>
+          <Upload size={20} aria-hidden="true" />
+          {s.importJson}
+        </Button>
+        <input
+          ref={fileRef}
+          type="file"
+          accept="application/json,.json"
+          className="hidden"
+          aria-hidden="true"
+          tabIndex={-1}
+          onChange={pickBackup}
+        />
         <Button variant="danger" onClick={() => setConfirming(true)}>
           <RotateCcw size={20} aria-hidden="true" />
           {s.reset}
@@ -88,6 +120,15 @@ export function DataCard() {
         cancelLabel={s.cancel}
         onConfirm={reset}
         onCancel={() => setConfirming(false)}
+      />
+      <ConfirmDialog
+        open={restoring !== null}
+        title={s.importJson}
+        body={s.importBody}
+        confirmLabel={s.importJson}
+        cancelLabel={s.cancel}
+        onConfirm={restore}
+        onCancel={() => setRestoring(null)}
       />
     </Card>
   );

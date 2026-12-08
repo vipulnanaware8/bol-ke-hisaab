@@ -5,7 +5,7 @@ import { relativeTime, displayName, formatQty, formatRupees } from '../src/lib/f
 import { answerQuery } from '../src/lib/queries.js';
 import { balanceAfter, buildCustomer, stockWarnings } from '../src/lib/ledger.js';
 import { buildReminder, isValidUpiId, upiLink } from '../src/lib/reminders.js';
-import { getBrowserStorage } from '../src/store/persistence.js';
+import { getBrowserStorage, parseBackup } from '../src/store/persistence.js';
 import { shopReducer } from '../src/store/reducer.js';
 import {
   selectCustomerTransactions,
@@ -257,5 +257,37 @@ describe('shopReducer rejects transactions that would corrupt the books', () => 
       const tx = { ...base, type: 'cash_sale', amount: 0, lines: [{ itemId: 'maggi', qty }] };
       expect(shopReducer(state, { type: 'CONFIRM_TX', payload: tx })).toBe(state);
     }
+  });
+});
+
+describe('shopReducer guards the ledger shape', () => {
+  const state = createSeedState(new Date('2026-10-28T15:00:00'));
+  const ts = '2026-10-28T15:00:00.000Z';
+  const rejected = (payload) =>
+    expect(shopReducer(state, { type: 'CONFIRM_TX', payload })).toBe(state);
+
+  it('refuses money entries without a known customer', () => {
+    rejected({ id: 'x1', ts, type: 'payment', amount: 100 });
+    rejected({ id: 'x2', ts, type: 'payment', customerId: 'nobody', amount: 100 });
+    rejected({ id: 'x3', ts, type: 'credit_sale', lines: [], amount: 0 });
+  });
+  it('refuses unknown items and absurd amounts', () => {
+    rejected({ id: 'x4', ts, type: 'cash_sale', amount: 5, lines: [{ itemId: 'nope', qty: 1 }] });
+    rejected({ id: 'x5', ts, type: 'payment', customerId: 'c1', amount: 1e15 });
+  });
+  it('only lets whitelisted customer flags change', () => {
+    const next = shopReducer(state, {
+      type: 'UPDATE_CUSTOMER',
+      payload: { id: 'c1', changes: { name: '', openingBalance: 'abc' } },
+    });
+    expect(next).toBe(state);
+  });
+  it('ignores a malformed promise', () => {
+    expect(shopReducer(state, { type: 'ADD_PROMISE', payload: { junk: 1 } })).toBe(state);
+  });
+  it('restores a JSON backup and rejects anything else', () => {
+    expect(parseBackup(JSON.stringify(state))).toEqual(state);
+    expect(parseBackup('{"hello":1}')).toBeNull();
+    expect(parseBackup('not json')).toBeNull();
   });
 });

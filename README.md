@@ -8,6 +8,8 @@
 
 **See it working:** [docs/DEMO.md](docs/DEMO.md) is a screenshot walkthrough of one morning at a shop, captured and verified by an automated script.
 
+**Demo video:** _link to be added_ (script: [docs/VIDEO_SCRIPT.md](docs/VIDEO_SCRIPT.md)).
+
 <img src="docs/screenshots/03-credit-sale-card.jpg" width="190" alt="Voice entry confirmation card"> <img src="docs/screenshots/14-collect-first.jpg" width="190" alt="Call these first: ranked udhaar with reasons"> <img src="docs/screenshots/11-stock-outlook.jpg" width="190" alt="Order outlook explained"> <img src="docs/screenshots/15-business-report.jpg" width="190" alt="Business health report for a loan">
 
 Built for **PromptWars — Campus & Industries | Build Smarter Ecosystems**. The full specification is in [docs/SRS.md](docs/SRS.md).
@@ -67,8 +69,8 @@ Most of India's millions of kirana stores still keep the **khata** (credit ledge
 | **Stock** | Every item with selling price, stock bar and days of cover. **This week's order** explains itself in one line, e.g. "Ravivar ko bikri aam din se 1.19× hoti hai" or "Diwali 4 din mein — tyohaar ka maal 70% tak zyada". Tap ✎ to set the **selling price and purchase cost**; the margin is shown live. |
 | **Insights** | Sales, **gross profit and margin** for today, 7 or 30 days. Call these first, **udhaar ageing** in 0–30 / 31–60 / 61–90 / 90+ day buckets, best sellers with profit, **slow movers** (money tied up in stock), and a **cash in vs udhaar out** chart. |
 | **Business health report** | From Insights: one printable page for a bank or MUDRA loan officer, in English: sales and daily average, gross profit and margin, month by month, cash share, credit given vs collected (recovery rate), share older than 90 days, stock value and days of inventory, top items, and **record-keeping consistency** (days with entries). "Print / Save as PDF" prints only the report, always on white paper. |
-| **Guided demo** | `/app?tour` or "Watch it work" on the landing page: six captioned steps driven through the real command flow — no mic, stoppable at any time, every entry undoable. |
-| **Settings** | Shop name, UPI ID, voice language, mute or quiet mode, **light, dark or follow-phone theme**, optional Telegram alerts, export to JSON or a monthly Excel report (Summary, Daily, Transactions, Khata and Items with profit). |
+| **Guided demo** | `/app?tour` or "Watch it work" on the landing page: six captioned steps driven through the real command flow — no mic, stoppable at any time. It runs on a separate in-memory demo shop, so it never changes the visitor's saved khata. |
+| **Settings** | Shop name, UPI ID, voice language, mute or quiet mode, **light, dark or follow-phone theme**, optional Telegram alerts, export to JSON (and **restore** from that backup) or a monthly Excel report (Summary, Daily, Transactions, Khata and Items with profit). |
 
 ### Try it in one minute
 
@@ -90,7 +92,9 @@ Fastest: open **[/app?tour](https://bol-ke-hisaab-2026.web.app/app?tour)** and w
 
 The same sentences work in Devanagari, for example "आज का मुनाफा कितना हुआ?" or "रमेशने दोन किलो साखर उधार घेतली".
 
-Every entry opens a **confirmation card**. You can change quantities, the customer or the type, or fix it by voice ("Nahi, teen Maggi"). Nothing is saved until you tap Confirm, and **Undo** stays up for 10 seconds.
+Every entry opens a **confirmation card**. You can change quantities, the customer or the type, or fix it by voice ("Nahi, teen Maggi"). Nothing is saved until you tap Confirm, and **Undo** stays up for 10 seconds. The card cannot be confirmed with a zero quantity, a missing customer or an amount over ₹1 crore, and the app only says "Ho gaya" for entries that were actually saved.
+
+**Navigation:** each section has its own address (`/app?view=khata`), so the phone's Back button moves between sections and a refresh stays on the same screen.
 
 **Keyboard:** Tab moves through every control, and a skip link jumps to the content. Space toggles the mic, Enter confirms a card, and Esc cancels it.
 
@@ -128,7 +132,7 @@ Logic (src/lib)    — pure functions: parser, ledger, insights, forecast, valid
 | UI | React 19, Vite 8, Tailwind CSS v4 (design tokens in `src/styles/tokens.css`), framer-motion, recharts, lucide-react |
 | Voice | Browser Web Speech API (`webkitSpeechRecognition`, `speechSynthesis`), falling back from the language's own voice to hi-IN, then en-IN, then text |
 | Storage | `localStorage`, one versioned key |
-| Optional backend | Firebase Hosting + Cloud Functions (Mumbai) + Firestore, used **only** for opt-in Telegram alerts ([docs/TELEGRAM_ALERTS.md](docs/TELEGRAM_ALERTS.md)) and the opt-in AI fallback |
+| Optional backend | Firebase Hosting + Cloud Functions (Mumbai) + Firestore, used **only** for opt-in Telegram alerts ([docs/TELEGRAM_ALERTS.md](docs/TELEGRAM_ALERTS.md)) and the opt-in AI fallback. **Neither is switched on in the public demo deployment**: Settings shows "Telegram alerts is server par abhi set up nahi hain" and the AI card is hidden. The code, rules and tests are in the repo. |
 | Optional AI | Gemini (`gemini-2.5-flash`) called **server-side** from the `suggestEntry` Cloud Function, with a strict JSON response schema. Off by default. |
 | Quality | Vitest (unit + jsdom UI tests), React Testing Library, Playwright (E2E and live smoke test), Lighthouse, ESLint (react, hooks, jsx-a11y), Prettier, GitHub Actions CI |
 
@@ -136,7 +140,7 @@ No API key of any kind is in the client or the repo. The core app makes no AI ca
 
 ## Assumptions
 
-- **One shop, one device.** The khata lives in that browser's storage; clearing site data clears it. Export to JSON or Excel for a backup.
+- **One shop, one device.** The khata lives in that browser's storage; clearing site data clears it. Export to JSON for a backup and restore it from Settings → Data; Excel is a read-only report. Keep the app open in one tab: two tabs do not sync with each other.
 - **Owner-entered costs.** The owner knows each item's purchase price. The demo catalogue ships with realistic costs (about 10–20% margin); real shops edit them in Stock.
 - **Gross profit only.** Profit is selling price − purchase cost. Rent, wages and wastage are not modelled.
 - **Chrome or Edge with internet for voice.** Typing, demo chips and every ledger feature work offline and in any modern browser.
@@ -157,7 +161,7 @@ No API key of any kind is in the client or the repo. The core app makes no AI ca
 - **Responsible AI by design:**
   - Understanding is deterministic and explainable: every parsed field is shown on an editable card.
   - Money is computed by code, never inferred, and nothing is saved without the owner's tap.
-  - Every recommendation (who to call, how much to order, what the report says) shows its reason, and the owner acts on it — the app never contacts anyone by itself.
+  - Every recommendation (who to call, how much to order, what the report says) shows its reason, and the owner acts on it. WhatsApp reminders are only opened for the owner to send. The one automatic message is the optional Telegram reminder, sent only to a customer who opened the shop's invite and tapped Start (and can send /stop at any time).
   - Without the AI fallback, the only data that leaves the device is the audio Chrome sends to its own speech service while the mic is on.
 - **AI fallback — opt-in, suggestions only** (`functions/aiAssist.js`, `src/lib/aiAssist.js`):
   - Offered only when the deployer enables it (`GEMINI_API_KEY` secret + `VITE_AI_ASSIST=on`) **and** the owner switches it on in Settings. Off by default.
@@ -195,7 +199,7 @@ What is covered:
   - the guided demo (starts from `?tour`, runs every step in order, can be stopped)
 - **Deployed reliability:** E2E on desktop and phone, data surviving a reload, keyboard-only skip link, "Watch it work" from the landing page, the report from Insights, and the live smoke test. CI (`.github/workflows/ci.yml`) runs lint, coverage, build and E2E on every push.
 
-Current numbers: **275 unit and UI tests** (98.7% statements, 93.6% branches) and **15 Playwright checks** across desktop and Pixel 7.
+Current numbers: **309 unit and UI tests** (98.7% statements, 93.9% branches) and **15 Playwright checks** across desktop and Pixel 7 (one keyboard check is desktop-only).
 
 ### Lighthouse
 

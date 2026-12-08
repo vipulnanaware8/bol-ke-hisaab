@@ -99,3 +99,17 @@ export function saveState(storage, state) {
     return false;
   }
 }
+
+/**
+ * Read a JSON backup made by "Data download" (any schema version this app can migrate).
+ * Returns the shop state, or null when the text is not a usable backup.
+ * @param {string} text
+ */
+export function parseBackup(text) {
+  try {
+    const data = migrateState(JSON.parse(text));
+    return isValidState(data) ? data : null;
+  } catch {
+    return null;
+  }
+}
