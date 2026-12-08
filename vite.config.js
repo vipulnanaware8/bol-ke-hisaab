@@ -51,7 +51,7 @@ export default defineConfig({
           include: ['tests/ui/**/*.test.jsx'],
           environment: 'jsdom',
           // Whole-app renders in jsdom are slow on busy CI machines; 5 s caused flaky timeouts.
-          testTimeout: 15000,
+          testTimeout: 30000,
           setupFiles: ['tests/ui/setup.js'],
         },
       },

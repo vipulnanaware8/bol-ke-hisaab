@@ -1,7 +1,8 @@
 // Key workflow: type a sentence → confirmation card → Confirm → khata and stock update → Undo.
-import { screen, waitFor, within } from '@testing-library/react';
+import { act, screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { renderApp, savedShop, t } from './render.jsx';
+import { STORAGE_KEY } from '../../src/store/storageKey.js';
 
 const balanceOf = (id) => {
   const shop = savedShop();
@@ -113,5 +114,28 @@ describe('typed command workflow', () => {
     const payment = within(group).getByRole('radio', { name: t.intent.payment });
     expect(payment).toHaveAttribute('aria-checked', 'true');
     expect(payment).toHaveFocus();
+  });
+
+  it('a change saved in another tab shows up here instead of being overwritten', async () => {
+    renderApp();
+    await waitFor(() => expect(savedShop()).not.toBeNull());
+    const other = savedShop();
+    other.settings.shopName = 'Doosra Tab Store';
+    act(() => {
+      window.dispatchEvent(
+        new StorageEvent('storage', { key: STORAGE_KEY, newValue: JSON.stringify(other) }),
+      );
+    });
+    await waitFor(() => expect(savedShop().settings.shopName).toBe('Doosra Tab Store'));
+  });
+
+  it('a bad entry from another tab is ignored', async () => {
+    renderApp();
+    await waitFor(() => expect(savedShop()).not.toBeNull());
+    const before = savedShop();
+    act(() => {
+      window.dispatchEvent(new StorageEvent('storage', { key: STORAGE_KEY, newValue: '{oops' }));
+    });
+    expect(savedShop()).toEqual(before);
   });
 });

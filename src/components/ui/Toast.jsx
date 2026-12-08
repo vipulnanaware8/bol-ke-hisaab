@@ -44,9 +44,10 @@ export function ToastProvider({ children }) {
   return (
     <ToastContext.Provider value={value}>
       {children}
+      {/* Errors interrupt the screen reader at once; other messages wait their turn. */}
       <div
-        role="status"
-        aria-live="polite"
+        role={toast?.type === 'error' ? 'alert' : 'status'}
+        aria-live={toast?.type === 'error' ? 'assertive' : 'polite'}
         className="pointer-events-none fixed inset-x-0 bottom-[calc(144px+env(safe-area-inset-bottom))] z-50 flex justify-center px-4 lg:bottom-6"
       >
         <AnimatePresence>

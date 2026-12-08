@@ -97,3 +97,16 @@ test('business report opens from Insights for a loan officer', async ({ page }) 
   await expect(report.getByText('Credit recovery')).toBeVisible();
   await expect(page.getByRole('button', { name: /Print/ })).toBeVisible();
 });
+
+test('Back moves between sections and stays in the app', async ({ page }) => {
+  await nav(page, 'Khata').click();
+  await expect(page).toHaveURL(/view=khata/);
+  await page.goBack();
+  await expect(page).toHaveURL(/\/app$/);
+});
+
+test('a zero quantity cannot be confirmed', async ({ page }) => {
+  await commandInput(page).fill('0 Maggi becha');
+  await commandInput(page).press('Enter');
+  await expect(page.getByRole('button', { name: 'Confirm ₹0' })).toBeDisabled();
+});

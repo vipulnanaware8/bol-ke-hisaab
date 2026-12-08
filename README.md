@@ -140,7 +140,7 @@ No API key of any kind is in the client or the repo. The core app makes no AI ca
 
 ## Assumptions
 
-- **One shop, one device.** The khata lives in that browser's storage; clearing site data clears it. Export to JSON for a backup and restore it from Settings → Data; Excel is a read-only report. Keep the app open in one tab: two tabs do not sync with each other.
+- **One shop, one device.** The khata lives in that browser's storage; clearing site data clears it. Export to JSON for a backup and restore it from Settings → Data; Excel is a read-only report. If the app is open in two tabs, a change saved in one appears in the other, so neither overwrites the other.
 - **Owner-entered costs.** The owner knows each item's purchase price. The demo catalogue ships with realistic costs (about 10–20% margin); real shops edit them in Stock.
 - **Gross profit only.** Profit is selling price − purchase cost. Rent, wages and wastage are not modelled.
 - **Chrome or Edge with internet for voice.** Typing, demo chips and every ledger feature work offline and in any modern browser.
@@ -199,7 +199,7 @@ What is covered:
   - the guided demo (starts from `?tour`, runs every step in order, can be stopped)
 - **Deployed reliability:** E2E on desktop and phone, data surviving a reload, keyboard-only skip link, "Watch it work" from the landing page, the report from Insights, and the live smoke test. CI (`.github/workflows/ci.yml`) runs lint, coverage, build and E2E on every push.
 
-Current numbers: **311 unit and UI tests** (98.7% statements, 93.9% branches) and **15 Playwright checks** across desktop and Pixel 7 (one keyboard check is desktop-only).
+Current numbers: **313 unit and UI tests** (98.7% statements, 93.9% branches) and **19 Playwright checks** across desktop and Pixel 7 (one keyboard check is desktop-only).
 
 ### Lighthouse
 

@@ -24,8 +24,8 @@ import { SPEECH_LANG } from '../../i18n/strings.js';
 import { useShop, useShopDispatch, useStrings } from '../../store/ShopContext.jsx';
 import { useToast } from '../../components/ui/Toast.jsx';
 import { useSpeechRecognition } from '../voice/hooks/useSpeechRecognition.js';
-import { useSpeechSynthesis } from '../voice/hooks/useSpeechSynthesis.js';
 import { answerView, resultSentence, spokenName } from './sentences.js';
+import { useSpeakBack } from './useSpeakBack.js';
 
 /** Editable draft for the confirmation card, built from a parse result. */
 function toDraft(result) {
@@ -46,42 +46,14 @@ export function useCommandFlow() {
   const dispatch = useShopDispatch();
   const t = useStrings();
   const { showToast } = useToast();
-  const { speak, cancel: cancelSpeech } = useSpeechSynthesis();
-  const { language, muted, quiet } = state.settings;
+  const { language, quiet } = state.settings;
 
   const [text, setText] = useState(() => sharedExample(window.location.search));
   const [draft, setDraft] = useState(null);
   const [answer, setAnswer] = useState(null); // { kind: 'answer'|'unknown', ... }
   const [voiceOpen, setVoiceOpen] = useState(false); // mobile voice sheet
 
-  // Quiet mode: at a busy counter, say only "Ho gaya" — no names or amounts out loud.
-  const say = useCallback(
-    (sentence) => {
-      if (!muted) speak(quiet ? t.quietSpeech : sentence, language);
-    },
-    [muted, quiet, t, speak, language],
-  );
-
-  /** Speak and show a saved change, with Undo for 10 s. `undo` reverts it in the store. */
-  const undoable = useCallback(
-    (sentence, { message = sentence, undo, undoneMessage }) => {
-      say(sentence);
-      showToast({
-        type: 'success',
-        message,
-        duration: 10000,
-        action: {
-          label: t.toast.undo,
-          onClick: () => {
-            undo();
-            cancelSpeech();
-            setTimeout(() => showToast({ type: 'warning', message: undoneMessage }), 0);
-          },
-        },
-      });
-    },
-    [say, showToast, cancelSpeech, t],
-  );
+  const { say, undoable, cancelSpeech } = useSpeakBack();
 
   /** Promises are not money, so no confirmation card: save now, speak back, offer Undo. */
   const savePromise = useCallback(

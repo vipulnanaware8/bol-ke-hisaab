@@ -3,7 +3,13 @@
 
 import { createContext, useContext, useEffect, useReducer, useRef, useState } from 'react';
 import { shopReducer } from './reducer.js';
-import { getBrowserStorage, loadState, saveState } from './persistence.js';
+import {
+  getBrowserStorage,
+  loadState,
+  parseBackup,
+  saveState,
+  STORAGE_KEY,
+} from './persistence.js';
 import { STRINGS } from '../i18n/strings.js';
 import { useToast } from '../components/ui/Toast.jsx';
 import { createSeedState } from '../data/seed.js';
@@ -46,6 +52,18 @@ export function ShopProvider({ children }) {
       showToast({ type: 'warning', message: STRINGS[state.settings.language].resetToast });
     }
   }, [boot.status, showToast, state.settings.language]);
+
+  // Another tab saved the shop: take its copy, so two open tabs never overwrite each other.
+  useEffect(() => {
+    if (!boot.storage) return undefined;
+    const onStorage = (event) => {
+      if (event.key !== STORAGE_KEY || event.newValue === null) return;
+      const next = parseBackup(event.newValue);
+      if (next) dispatch({ type: 'RESET', payload: next });
+    };
+    window.addEventListener('storage', onStorage);
+    return () => window.removeEventListener('storage', onStorage);
+  }, [boot.storage]);
 
   // Persist after every change (FR-SYS-1).
   useEffect(() => {
