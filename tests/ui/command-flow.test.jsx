@@ -42,6 +42,16 @@ describe('typed command workflow', () => {
     expect(stockOf('sugar')).toBe(25);
   });
 
+  it('closing the card during the confirm check mark saves nothing', async () => {
+    const { user } = renderApp();
+    await typeCommand(user, 'Ramesh ne 2 kilo cheeni aur 1 Parle-G udhaar liya');
+    await user.click(await screen.findByRole('button', { name: t.card.confirm('₹100') }));
+    await user.keyboard('{Escape}');
+    await act(() => new Promise((resolve) => setTimeout(resolve, 800)));
+    expect(balanceOf('c1')).toBe(240);
+    expect(stockOf('sugar')).toBe(25);
+  });
+
   it('money said with a sale is shown as not added, never dropped silently', async () => {
     const { user } = renderApp();
     await typeCommand(user, 'Sunita ne 200 diye aur 2 maggi liye');
