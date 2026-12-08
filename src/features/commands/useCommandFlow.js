@@ -10,6 +10,8 @@ import {
   buildCustomer,
   buildTransaction,
   computeBalances,
+  linesTotal,
+  priceLines,
 } from '../../lib/ledger.js';
 import { findCustomerByName, isValidPrice } from '../../lib/validate.js';
 import { isValidTransaction } from '../../store/reducer.js';
@@ -23,7 +25,6 @@ import { useShop, useShopDispatch, useStrings } from '../../store/ShopContext.js
 import { useToast } from '../../components/ui/Toast.jsx';
 import { useSpeechRecognition } from '../voice/hooks/useSpeechRecognition.js';
 import { answerView, resultSentence, spokenName } from './sentences.js';
-import { draftTotal } from './draftReview.js';
 import { useSpeakBack } from './useSpeakBack.js';
 
 /** Editable draft for the confirmation card, built from a parse result. */
@@ -76,7 +77,7 @@ export function useCommandFlow() {
     [state.customers, t, language, dispatch, undoable],
   );
 
-  /** Open the confirmation card and read out the bill total (draftTotal, as on the card). */
+  /** Open the confirmation card and read out the bill total (same maths as the card). */
   const openDraft = useCallback(
     (result) => {
       setAnswer(null);
@@ -84,7 +85,10 @@ export function useCommandFlow() {
       const next = toDraft(result);
       setDraft(next);
       if (next.intent !== 'cash_sale' && next.intent !== 'credit_sale') return;
-      const total = draftTotal(next, state.items);
+      const total =
+        next.intent === 'credit_sale' && next.lines.length === 0
+          ? Math.round(next.amount ?? 0)
+          : linesTotal(priceLines(next.lines, state.items));
       // Quiet mode would turn this into "Ho gaya" before anything is saved, so skip it.
       if (total > 0 && !quiet) say(t.speech.billTotal(total));
     },
