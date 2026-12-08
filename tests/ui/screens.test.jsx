@@ -92,12 +92,12 @@ describe('Stock: price and cost', () => {
 
     await user.clear(cost);
     await user.type(cost, '-5');
-    expect(within(dialog).getByRole('alert')).toHaveTextContent(t.priceEdit.invalid);
+    expect(await within(dialog).findByRole('alert')).toHaveTextContent(t.priceEdit.invalid);
     expect(save).toBeDisabled();
 
     await user.clear(cost);
     await user.type(cost, '11');
-    expect(within(dialog).getByText(t.priceEdit.margin(21.4))).toBeInTheDocument();
+    expect(await within(dialog).findByText(t.priceEdit.margin(21.4))).toBeInTheDocument();
     await user.click(save);
     await waitFor(() =>
       expect(savedShop().items.find((i) => i.id === 'maggi')).toMatchObject({
