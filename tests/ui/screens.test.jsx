@@ -63,6 +63,7 @@ describe('Khata: add customer', () => {
     await user.click(screen.getAllByRole('button', { name: t.nav.khata })[0]);
     await user.click(await screen.findByRole('button', { name: t.khata.addCustomer }));
     const dialog = await screen.findByRole('dialog');
+    await waitFor(() => expect(dialog.contains(document.activeElement)).toBe(true));
     const name = within(dialog).getByRole('textbox', { name: t.khata.nameLabel });
     const add = within(dialog).getByRole('button', { name: t.khata.add });
 
@@ -87,6 +88,9 @@ describe('Stock: price and cost', () => {
     await user.click(screen.getAllByRole('button', { name: t.nav.stock })[0]);
     await user.click(await screen.findByRole('button', { name: t.priceEdit.edit('Maggi') }));
     const dialog = await screen.findByRole('dialog');
+    // The sheet focuses its first field a moment after opening; type only after that, or a
+    // slow machine sends the keys to the price field instead of the cost field.
+    await waitFor(() => expect(dialog.contains(document.activeElement)).toBe(true));
     const cost = within(dialog).getByRole('textbox', { name: t.priceEdit.cost });
     const save = within(dialog).getByRole('button', { name: t.priceEdit.save });
 
