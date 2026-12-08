@@ -10,7 +10,7 @@ const SALE_TYPES = ['credit_sale', 'cash_sale'];
 const MIN_HISTORY_DAYS = 14;
 const HISTORY_DAYS = 28;
 /** Shoppers stock up for a festival in the week before it. */
-export const FESTIVAL_WINDOW_DAYS = 7;
+const FESTIVAL_WINDOW_DAYS = 7;
 
 /**
  * Festivals that move kirana sales, with how much more of each item sells in the week before.

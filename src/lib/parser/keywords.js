@@ -203,7 +203,7 @@ export const ORDER_WORDS = [
 ];
 
 /** "No, …" at the start of a correction to the open card: "Nahi, teen Maggi". */
-export const CORRECTION_WORDS = ['nahi', 'nahin', 'nai', 'no', 'नहीं', 'नही', 'नाही'];
+const CORRECTION_WORDS = ['nahi', 'nahin', 'nai', 'no', 'नहीं', 'नही', 'नाही'];
 
 /** "Today's account" words for the end-of-day summary. */
 export const SUMMARY_WORDS = ['hisaab', 'hisab', 'summary', 'हिसाब', 'हिशोब', 'हिशेब'];
@@ -282,10 +282,10 @@ export const UNIT_WORDS = {
 };
 
 /** Words joining items: aur / और / आणि / and (commas become spaces in normalize). */
-export const JOINERS = ['aur', 'and', 'और', 'आणि'];
+const JOINERS = ['aur', 'and', 'और', 'आणि'];
 
 /** Common filler words: understood, never matched to items or names. */
-export const FILLER_WORDS = [
+const FILLER_WORDS = [
   'ne',
   'ko',
   'ka',

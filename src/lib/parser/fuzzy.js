@@ -6,7 +6,7 @@
  * @param {string} b
  * @returns {number}
  */
-export function levenshtein(a, b) {
+function levenshtein(a, b) {
   let previous = Array.from({ length: b.length + 1 }, (_, j) => j);
   for (let i = 1; i <= a.length; i += 1) {
     const current = [i];
@@ -24,7 +24,7 @@ export function levenshtein(a, b) {
  * @param {number} length
  * @returns {number}
  */
-export function allowedDistance(length) {
+function allowedDistance(length) {
   if (length <= 3) return 0;
   if (length <= 6) return 1;
   return 2;

@@ -7,7 +7,7 @@ import { AnimatePresence, motion, useDragControls, useIsPresent } from 'framer-m
 
 const FOCUSABLE = [
   'a[href]',
-  'button:not([disabled])',
+  'button:not([disabled]):not([tabindex="-1"])',
   'input:not([disabled])',
   'select:not([disabled])',
   'textarea:not([disabled])',

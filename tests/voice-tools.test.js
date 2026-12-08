@@ -96,3 +96,10 @@ describe('correct by voice', () => {
     expect(fix(sale, 'nahi nahi')).toBeNull();
   });
 });
+
+describe('a correction never sets an impossible quantity', () => {
+  it('"nahi 0 Maggi" leaves the card as it was', () => {
+    const draft = { intent: 'cash_sale', lines: [{ itemId: 'maggi', qty: 2, key: 0 }] };
+    expect(fix(draft, 'nahi 0 Maggi')).toBeNull();
+  });
+});

@@ -7,7 +7,7 @@ import { isValidUpiId } from './reminders.js';
 export const MAX_PRICE = 1_000_000;
 /** Longest shop or customer name we store. Matches the inputs' maxLength. */
 export const MAX_NAME = 40;
-export const MAX_UPI = 60;
+const MAX_UPI = 60;
 
 const LANGUAGES = ['hinglish', 'hi', 'mr'];
 const THEMES = ['light', 'dark', 'system'];

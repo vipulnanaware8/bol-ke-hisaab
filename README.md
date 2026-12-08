@@ -199,7 +199,7 @@ What is covered:
   - the guided demo (starts from `?tour`, runs every step in order, can be stopped)
 - **Deployed reliability:** E2E on desktop and phone, data surviving a reload, keyboard-only skip link, "Watch it work" from the landing page, the report from Insights, and the live smoke test. CI (`.github/workflows/ci.yml`) runs lint, coverage, build and E2E on every push.
 
-Current numbers: **309 unit and UI tests** (98.7% statements, 93.9% branches) and **15 Playwright checks** across desktop and Pixel 7 (one keyboard check is desktop-only).
+Current numbers: **311 unit and UI tests** (98.7% statements, 93.9% branches) and **15 Playwright checks** across desktop and Pixel 7 (one keyboard check is desktop-only).
 
 ### Lighthouse
 

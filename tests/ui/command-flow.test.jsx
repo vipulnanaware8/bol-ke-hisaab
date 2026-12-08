@@ -97,4 +97,21 @@ describe('typed command workflow', () => {
     window.history.back();
     await waitFor(() => expect(new URLSearchParams(window.location.search).get('view')).toBe(null));
   });
+
+  it('entry type is a radio group: arrow keys move and select, one Tab stop', async () => {
+    const { user } = renderApp();
+    await typeCommand(user, '3 Maggi cash mein becha');
+    const group = await screen.findByRole('radiogroup', { name: t.card.intentLabel });
+    const cash = within(group).getByRole('radio', { name: t.intent.cash_sale });
+    expect(cash).toHaveAttribute('tabindex', '0');
+    expect(within(group).getByRole('radio', { name: t.intent.payment })).toHaveAttribute(
+      'tabindex',
+      '-1',
+    );
+    cash.focus();
+    await user.keyboard('{ArrowRight}');
+    const payment = within(group).getByRole('radio', { name: t.intent.payment });
+    expect(payment).toHaveAttribute('aria-checked', 'true');
+    expect(payment).toHaveFocus();
+  });
 });

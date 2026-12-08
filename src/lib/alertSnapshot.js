@@ -5,7 +5,7 @@ import { computeBalances, todayTotals } from './ledger.js';
 import { dayKey } from './format.js';
 import { openPromises } from './promises.js';
 
-export const DEFAULT_ALERTS = {
+const DEFAULT_ALERTS = {
   enabled: false,
   dailySummary: true,
   lowStock: true,

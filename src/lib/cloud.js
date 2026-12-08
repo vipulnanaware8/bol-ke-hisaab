@@ -10,7 +10,7 @@ const config = {
 };
 
 /** The alert bot's username without "@", e.g. "BolKeHisaabBot". */
-export const BOT_USERNAME = import.meta.env.VITE_TELEGRAM_BOT_USERNAME ?? '';
+const BOT_USERNAME = import.meta.env.VITE_TELEGRAM_BOT_USERNAME ?? '';
 
 const firebaseConfigured = Boolean(config.apiKey && config.projectId && config.appId);
 
