@@ -1,0 +1,93 @@
+// All state changes go through this reducer. Money and stock rules live in src/lib/ledger.js.
+// It is the last gate before localStorage, so every payload is validated here (src/lib/validate.js);
+// an invalid action leaves the state unchanged.
+
+import { applyTransaction, undoLast } from '../lib/ledger.js';
+import { findCustomerByName, isValidPrice, sanitizeSettings } from '../lib/validate.js';
+
+const isRecord = (value) => value !== null && typeof value === 'object';
+
+function isValidTransaction(tx) {
+  return (
+    isRecord(tx) &&
+    typeof tx.id === 'string' &&
+    ['credit_sale', 'cash_sale', 'payment', 'stock_in'].includes(tx.type) &&
+    Number.isFinite(tx.amount) &&
+    tx.amount >= 0 &&
+    (tx.lines === undefined || Array.isArray(tx.lines))
+  );
+}
+
+function isNewCustomer(state, customer) {
+  return (
+    isRecord(customer) &&
+    typeof customer.id === 'string' &&
+    typeof customer.name === 'string' &&
+    customer.name.trim() !== '' &&
+    !state.customers.some((c) => c.id === customer.id) &&
+    !findCustomerByName(state.customers, customer.name)
+  );
+}
+
+/**
+ * @param {import('../data/seed.js').ShopState} state
+ * @param {{ type: 'CONFIRM_TX'|'UNDO_TX'|'ADD_CUSTOMER'|'UPDATE_CUSTOMER'|'ADD_PROMISE'|'REMOVE_PROMISE'|'SET_PRICE'|'UPDATE_SETTINGS'|'RESET', payload: any }} action
+ */
+export function shopReducer(state, action) {
+  switch (action.type) {
+    case 'CONFIRM_TX':
+      return isValidTransaction(action.payload) ? applyTransaction(state, action.payload) : state;
+    case 'UNDO_TX':
+      return undoLast(state, action.payload);
+    case 'ADD_CUSTOMER': // names are unique (case and spaces ignored) so voice matching stays clear
+      if (!isNewCustomer(state, action.payload)) return state;
+      return { ...state, customers: [...state.customers, action.payload] };
+    case 'UPDATE_CUSTOMER': // e.g. WhatsApp number + consent for reminders
+      return {
+        ...state,
+        customers: state.customers.map((c) =>
+          c.id === action.payload.id ? { ...c, ...action.payload.changes } : c,
+        ),
+      };
+    case 'ADD_PROMISE': // one open promise per customer; the newest replaces the old one
+      return {
+        ...state,
+        promises: [
+          ...(state.promises ?? []).filter((p) => p.customerId !== action.payload.customerId),
+          action.payload,
+        ],
+      };
+    case 'REMOVE_PROMISE':
+      return {
+        ...state,
+        promises: (state.promises ?? []).filter((p) => p.id !== action.payload),
+      };
+    case 'SET_PRICE': {
+      // Past entries keep the price (and cost) they were saved with. Either field may be sent.
+      const { itemId, price, cost } = action.payload ?? {};
+      const changes = {};
+      if (price !== undefined) {
+        if (!isValidPrice(price)) return state;
+        changes.price = price;
+      }
+      if (cost !== undefined) {
+        if (!isValidPrice(cost)) return state;
+        changes.cost = cost;
+      }
+      if (Object.keys(changes).length === 0) return state;
+      return {
+        ...state,
+        items: state.items.map((item) => (item.id === itemId ? { ...item, ...changes } : item)),
+      };
+    }
+    case 'RESET':
+      return isRecord(action.payload) ? action.payload : state; // a fresh seed state, built by the caller
+    case 'UPDATE_SETTINGS': {
+      const clean = sanitizeSettings(action.payload);
+      if (Object.keys(clean).length === 0) return state;
+      return { ...state, settings: { ...state.settings, ...clean } };
+    }
+    default:
+      return state;
+  }
+}
