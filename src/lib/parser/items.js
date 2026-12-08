@@ -59,6 +59,19 @@ function toItemUnit(qty, spokenUnit, itemUnit) {
   return qty;
 }
 
+/** Loose goods are sold by weight or volume, so any fraction of a unit can be bought. */
+const LOOSE_UNITS = ['kg', 'g', 'litre'];
+
+/**
+ * Quantity worth `rupees` at `price`: to the gram for loose goods (₹10 of ₹45/kg sugar =
+ * 0.222 kg, which prices back to ₹10), whole pieces otherwise; 0 when it buys nothing.
+ */
+function qtyForAmount(rupees, price, unit) {
+  if (!(price > 0)) return 0;
+  if (LOOSE_UNITS.includes(unit)) return Math.round((rupees / price) * 1000) / 1000;
+  return Math.round(rupees / price);
+}
+
 /**
  * Extract line items. Marks every token it uses in `used`.
  * @param {string[]} tokens normalised tokens
@@ -69,6 +82,7 @@ function toItemUnit(qty, spokenUnit, itemUnit) {
 export function extractItems(tokens, items, used) {
   const index = buildAliasIndex(items);
   const unitOf = Object.fromEntries(items.map((item) => [item.id, item.unit]));
+  const priceOf = Object.fromEntries(items.map((item) => [item.id, item.price]));
   // A number word is a quantity only if a unit or an item follows it.
   const isQuantityContext = (j) =>
     tokens[j] in UNIT_WORDS || tokens[j] === '₹' || matchAt(tokens, j, index) !== null;
@@ -81,11 +95,22 @@ export function extractItems(tokens, items, used) {
     let spokenUnit = null;
 
     const number = readNumber(tokens, j, isQuantityContext);
+    let rupees = null;
     if (number) {
       qty = number.value;
       j += number.length;
     }
-    if (tokens[j] in UNIT_WORDS) {
+    // Bought by amount: "10 rupaye ki cheeni" = ₹10 worth of sugar.
+    if (number && tokens[j] === '₹') {
+      const at = POSSESSIVES.includes(tokens[j + 1]) ? j + 2 : j + 1;
+      const target = matchAt(tokens, at, index);
+      const worth = target ? qtyForAmount(number.value, priceOf[target.id], unitOf[target.id]) : 0;
+      if (worth > 0) {
+        rupees = number.value;
+        j = at;
+      }
+    }
+    if (rupees === null && tokens[j] in UNIT_WORDS) {
       spokenUnit = UNIT_WORDS[tokens[j]];
       j += 1;
     }
@@ -110,9 +135,10 @@ export function extractItems(tokens, items, used) {
 
     for (let k = i; k < end; k += 1) used[k] = true;
     const itemUnit = unitOf[match.id];
+    if (rupees !== null) qty = qtyForAmount(rupees, priceOf[match.id], itemUnit);
     lines.push({
       itemId: match.id,
-      qty: toItemUnit(qty ?? 1, spokenUnit, itemUnit),
+      qty: rupees !== null ? qty : toItemUnit(qty ?? 1, spokenUnit, itemUnit),
       unit: itemUnit,
       matchedText: match.matchedText,
       confidence: Math.round(match.confidence * 100) / 100,

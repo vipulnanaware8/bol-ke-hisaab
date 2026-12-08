@@ -134,6 +134,8 @@ const voiceHi = {
       amount: 'रकम 0 से ज़्यादा होनी चाहिए',
     },
     stockWarning: (item, left) => `${item}: स्टॉक में सिर्फ ${left} बचा है`,
+    ignoredAmountWarning: (amount) =>
+      `${amount} इस एंट्री में नहीं जुड़ा — पैसे मिले हैं तो अलग से बोलें`,
     advanceWarning: (amount) => `बाकी से ज़्यादा जमा — ${amount} एडवांस हो जाएगा`,
   },
   toast: { done: 'हो गया!', undo: 'वापस लें', undone: 'एंट्री हटा दी गई' },

@@ -208,6 +208,20 @@ export const CORRECTION_WORDS = ['nahi', 'nahin', 'nai', 'no', 'नहीं', '
 /** "Today's account" words for the end-of-day summary. */
 export const SUMMARY_WORDS = ['hisaab', 'hisab', 'summary', 'हिसाब', 'हिशोब', 'हिशेब'];
 
+/** "5 tarikh ko dega" — a date of the month. */
+export const DATE_WORDS = [
+  'tarikh',
+  'tareekh',
+  'tarik',
+  'tareek',
+  'date',
+  'तारीख',
+  'तारीखको',
+  'तारखेला',
+  'तारखेस',
+  'तारीखला',
+];
+
 /** When a promise is due: a day offset or a weekday (0 = Sunday). */
 export const DAY_WORDS = {
   aaj: { days: 0 },
@@ -392,6 +406,7 @@ export const KNOWN_WORDS = new Set([
   ...CORRECTION_WORDS,
   ...SUMMARY_WORDS,
   ...Object.keys(DAY_WORDS),
+  ...DATE_WORDS,
   ...Object.keys(UNIT_WORDS),
   ...JOINERS,
   ...FILLER_WORDS,

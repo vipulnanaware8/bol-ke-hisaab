@@ -206,6 +206,7 @@ describe('unknown and edge cases', () => {
       [
         'amount',
         'customer',
+        'ignoredAmount',
         'intent',
         'items',
         'newCustomerName',
@@ -312,5 +313,45 @@ describe('natural counter speech (field variations)', () => {
   it('"sava" is 1¼ and larger number words are read', () => {
     expect(lines(parse('sava kilo dal cash'))).toEqual([['toor', 1.25]]);
     expect(lines(parse('pachchees packet maggi aaya'))).toEqual([['maggi', 25]]);
+  });
+});
+
+describe('amounts, dates and money said alongside a sale', () => {
+  it('compound amounts add up', () => {
+    expect(parse('Ramesh ne ek hazaar paanch sau diye').amount).toBe(1500);
+    expect(parse('teen sau pachaas rupaye Sunita ne diye').amount).toBe(350);
+    expect(parse('ek sau das rupaye Ramesh ne diye').amount).toBe(110);
+    expect(parse('dedh sau rupaye diye Ramesh ne').amount).toBe(150);
+  });
+  it('a number after "sau" that is the next quantity is not added', () => {
+    expect(lines(parse('do sau das packet maggi aaya'))).toEqual([['maggi', 10]]);
+  });
+  it('"10 rupaye ki cheeni" buys ₹10 worth of a loose item', () => {
+    const r = parse('Ramesh ne 10 rupaye ki cheeni li udhaar');
+    expect(r.intent).toBe('credit_sale');
+    expect(lines(r)).toEqual([['sugar', 0.222]]); // 0.222 kg × ₹45 = ₹10
+    expect(r.ignoredAmount).toBeNull();
+  });
+  it('packed goods by amount become whole pieces', () => {
+    expect(lines(parse('Ramesh ne 28 rupaye ki maggi udhaar'))).toEqual([['maggi', 2]]);
+  });
+  it('an amount that buys less than one packet is flagged, not rounded up', () => {
+    const r = parse('pachas rupaye ka chai patti');
+    expect(lines(r)).toEqual([['tea', 1]]);
+    expect(r.ignoredAmount).toBe(50);
+  });
+  it('money paid in the same sentence as a sale is flagged for the card', () => {
+    const r = parse('Sunita ne 200 diye aur 2 maggi liye');
+    expect(r.intent).toBe('credit_sale');
+    expect(r.ignoredAmount).toBe(200);
+  });
+  it('"5 tarikh ko dega" is a date, never ₹5', () => {
+    const r = parse('Mohan 5 tarikh ko dega');
+    expect(r.intent).toBe('promise');
+    expect(r.promiseDay).toEqual({ dayOfMonth: 5 });
+    expect(r.amount).toBeNull();
+    const withAmount = parse('Mohan 500 rupaye 10 tarikh ko dega');
+    expect(withAmount.amount).toBe(500);
+    expect(withAmount.promiseDay).toEqual({ dayOfMonth: 10 });
   });
 });

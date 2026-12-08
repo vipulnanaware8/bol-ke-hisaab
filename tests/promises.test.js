@@ -113,3 +113,19 @@ describe('UPI reminder', () => {
     expect(isValidUpiId('@upi')).toBe(false);
   });
 });
+
+describe('date-of-month promises ("5 tarikh ko dega")', () => {
+  const now = new Date('2026-12-08T10:00:00');
+  it('a date still ahead this month is this month', () => {
+    expect(resolveDue({ dayOfMonth: 20 }, now)).toBe('2026-12-20');
+  });
+  it('today counts as today', () => {
+    expect(resolveDue({ dayOfMonth: 8 }, now)).toBe('2026-12-08');
+  });
+  it('a date already gone is next month', () => {
+    expect(resolveDue({ dayOfMonth: 5 }, now)).toBe('2027-01-05');
+  });
+  it('the 31st in a 30-day month is its last day', () => {
+    expect(resolveDue({ dayOfMonth: 31 }, new Date('2026-06-15T10:00:00'))).toBe('2026-06-30');
+  });
+});

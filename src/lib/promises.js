@@ -8,13 +8,30 @@ const DAY = 86400000;
 
 /**
  * Due date for a spoken day. A weekday means the next one; today's weekday means a week from now.
- * @param {{ days: number } | { weekday: number }} when
+ * @param {{ days: number } | { weekday: number } | { dayOfMonth: number }} when
  * @param {Date} [now]
  * @returns {string} day key
  */
 export function resolveDue(when, now = new Date()) {
+  if ('dayOfMonth' in when) return nextDateOfMonth(when.dayOfMonth, now);
   const days = 'weekday' in when ? (when.weekday - now.getDay() + 7) % 7 || 7 : when.days;
   return dayKey(new Date(startOfDay(now).getTime() + days * DAY + 12 * 60 * 60 * 1000));
+}
+
+/**
+ * The next time this date of the month comes round (today counts), clamped to the month's
+ * last day: "31 tarikh" in June is 30 June.
+ */
+function nextDateOfMonth(day, now) {
+  const today = startOfDay(now);
+  for (let offset = 0; offset < 2; offset += 1) {
+    const year = today.getFullYear();
+    const month = today.getMonth() + offset;
+    const last = new Date(year, month + 1, 0).getDate();
+    const due = new Date(year, month, Math.min(day, last), 12);
+    if (due >= today) return dayKey(due);
+  }
+  return dayKey(today);
 }
 
 /** Whole days from today until a due day key (negative = overdue). */

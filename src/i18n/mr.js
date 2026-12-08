@@ -137,6 +137,8 @@ const voiceMr = {
       amount: 'रक्कम 0 पेक्षा जास्त हवी',
     },
     stockWarning: (item, left) => `${item}: स्टॉकमध्ये फक्त ${left} उरले आहे`,
+    ignoredAmountWarning: (amount) =>
+      `${amount} या नोंदीत जोडले नाही — पैसे मिळाले असतील तर वेगळे सांगा`,
     advanceWarning: (amount) => `बाकीपेक्षा जास्त जमा — ${amount} आगाऊ होईल`,
   },
   toast: { done: 'झाले!', undo: 'परत घ्या', undone: 'नोंद काढून टाकली' },

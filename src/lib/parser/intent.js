@@ -1,6 +1,7 @@
 // Step 3 (SRS 9.3): decide what the command means. First matching rule wins.
 
 import {
+  DATE_WORDS,
   DAY_WORDS,
   INTENT_KEYWORDS,
   ORDER_WORDS,
@@ -75,10 +76,23 @@ export function detectQuery(tokens, { items, customer }) {
 }
 
 /**
+ * "5 tarikh" → { day: 5, index: 0 } (index of the number token), else null.
+ * @returns {{ day: number, index: number } | null}
+ */
+export function findDateOfMonth(tokens) {
+  const at = tokens.findIndex((t) => DATE_WORDS.includes(t));
+  if (at < 1) return null;
+  const day = Number(tokens[at - 1]);
+  return Number.isInteger(day) && day >= 1 && day <= 31 ? { day, index: at - 1 } : null;
+}
+
+/**
  * When a promise is due, from words like "kal" or "Sunday"; tomorrow when none is said.
- * @returns {{ days: number } | { weekday: number }}
+ * @returns {{ days: number } | { weekday: number } | { dayOfMonth: number }}
  */
 export function detectPromiseDay(tokens) {
+  const date = findDateOfMonth(tokens);
+  if (date) return { dayOfMonth: date.day };
   const word = tokens.find((t) => t in DAY_WORDS);
   return word ? DAY_WORDS[word] : { days: 1 };
 }

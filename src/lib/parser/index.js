@@ -2,7 +2,7 @@
 // It never throws, never does money maths, and always returns something the card can show.
 
 import { normalize } from './normalize.js';
-import { detectIntent, detectPromiseDay, detectQuery } from './intent.js';
+import { detectIntent, detectPromiseDay, detectQuery, findDateOfMonth } from './intent.js';
 import { extractItems, isReservedWord } from './items.js';
 import { extractCustomer } from './customers.js';
 import { readNumber } from './numbers.js';
@@ -30,7 +30,8 @@ export const DEMO_PHRASES = [
  * @property {Array<{ itemId: string, qty: number, unit: string, matchedText: string, confidence: number }>} items
  * @property {number|null} amount           only for payment or amount-only credit
  * @property {{ type: string, itemId?: string, customerId?: string } | null} query
- * @property {{ days: number } | { weekday: number } | null} promiseDay  only for promise
+ * @property {{ days: number } | { weekday: number } | { dayOfMonth: number } | null} promiseDay  only for promise
+ * @property {number|null} [ignoredAmount]  money said in a sale that the entry does not use
  * @property {string[]} unmatched           words not understood, shown as a hint
  * @property {string} raw                   original text
  * @property {string[]} suggestions         filled when intent is 'unknown'
@@ -98,6 +99,7 @@ function unknownResult(raw, unmatched = []) {
     amount: null,
     query: null,
     promiseDay: null,
+    ignoredAmount: null,
     unmatched,
     raw,
     suggestions: DEMO_PHRASES.slice(0, 3),
@@ -119,6 +121,9 @@ export function parseCommand(text, { items, customers } = {}) {
     const used = tokens.map(() => false);
     const lines = extractItems(tokens, items, used);
     const { customer, newCustomerName } = extractCustomer(tokens, customers, used);
+    // "5 tarikh" is a date, never ₹5.
+    const date = findDateOfMonth(tokens);
+    if (date) used[date.index] = true;
     const amount = extractAmount(tokens, used);
     const unmatched = tokens.filter((t, i) => !used[i] && !isReservedWord(t));
 
@@ -139,6 +144,7 @@ export function parseCommand(text, { items, customers } = {}) {
         amount: lastNumber(tokens),
         query: null,
         promiseDay: null,
+        ignoredAmount: null,
         unmatched,
         raw,
         suggestions: [],
@@ -155,6 +161,9 @@ export function parseCommand(text, { items, customers } = {}) {
       newCustomerName: customer ? null : newCustomerName,
       items: intent === 'payment' || intent === 'promise' ? [] : lines,
       amount: isMoneyOnly ? amount : null,
+      // A sale that also mentions money paid ("200 diye aur 2 maggi liye"): the card warns
+      // that this amount is not saved, instead of dropping it silently.
+      ignoredAmount: !isMoneyOnly && intent !== 'query' && amount !== null ? amount : null,
       query: intent === 'query' ? detectQuery(tokens, { items: lines, customer }) : null,
       promiseDay: intent === 'promise' ? detectPromiseDay(tokens) : null,
       unmatched,

@@ -73,6 +73,7 @@ export const NUMBER_WORDS = {
   चालीस: 40,
   चाळीस: 40,
   pachaas: 50,
+  pachas: 50,
   पचास: 50,
   पन्नास: 50,
   // English words, because en-IN speech recognition often writes "two kilo"
@@ -107,6 +108,13 @@ export const MULTIPLIERS = {
 
 const DIGITS = /^\d+(\.\d+)?$/;
 
+/** Value of one digit or number-word token, else null. */
+function termValue(token) {
+  if (token === undefined) return null;
+  if (DIGITS.test(token)) return parseFloat(token);
+  return token in NUMBER_WORDS ? NUMBER_WORDS[token] : null;
+}
+
 /**
  * Read a number starting at tokens[i].
  * Digits always count. A number word counts only when `isQuantityContext(nextIndex)` says
@@ -135,6 +143,29 @@ export function readNumber(tokens, i, isQuantityContext) {
     value *= MULTIPLIERS[next];
     length = 2;
     isWord = false; // "do sau" is clearly a number
+    // Compound amounts: "ek hazaar paanch sau" = 1500, "teen sau pachaas" = 350.
+    let lastMultiplier = MULTIPLIERS[next];
+    for (;;) {
+      const term = termValue(tokens[i + length]);
+      if (term === null) break;
+      const multiplier = MULTIPLIERS[tokens[i + length + 1]];
+      if (multiplier && multiplier < lastMultiplier) {
+        value += term * multiplier;
+        length += 2;
+        lastMultiplier = multiplier;
+        continue;
+      }
+      // A plain tail ("sau das" = 110), unless it is the next item's quantity ("das packet").
+      if (
+        !multiplier &&
+        term < lastMultiplier &&
+        (tokens[i + length + 1] === '₹' || !isQuantityContext(i + length + 1))
+      ) {
+        value += term;
+        length += 1;
+      }
+      break;
+    }
   }
   if (isWord && !isQuantityContext(i + length)) return null;
   return { value, length };

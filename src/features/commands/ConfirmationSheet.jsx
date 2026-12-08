@@ -86,6 +86,9 @@ export function ConfirmationSheet({ flow }) {
     const name = items.find((i) => i.id === w.itemId).name;
     return t.card.stockWarning(name, `${w.stock} ${w.unit}`);
   });
+  if (draft.ignoredAmount && !amountOnly) {
+    warnings.push(t.card.ignoredAmountWarning(formatRupees(draft.ignoredAmount)));
+  }
   if (isPayment && draft.customerId && total > before) {
     warnings.push(t.card.advanceWarning(formatRupees(total - Math.max(before, 0))));
   }

@@ -18,7 +18,10 @@ const stockOf = (id) => savedShop().items.find((i) => i.id === id).stock;
 async function typeCommand(user, text) {
   const [input] = screen.getAllByRole('textbox', { name: t.voice.inputLabel });
   await user.clear(input);
-  await user.type(input, `${text}{Enter}`);
+  // Paste, then Enter: typing 50 keys re-renders the app 50 times and made this flaky.
+  await user.click(input);
+  await user.paste(text);
+  await user.keyboard('{Enter}');
 }
 
 describe('typed command workflow', () => {
@@ -36,6 +39,13 @@ describe('typed command workflow', () => {
     await user.click(await screen.findByRole('button', { name: t.toast.undo }));
     await waitFor(() => expect(balanceOf('c1')).toBe(240));
     expect(stockOf('sugar')).toBe(25);
+  });
+
+  it('money said with a sale is shown as not added, never dropped silently', async () => {
+    const { user } = renderApp();
+    await typeCommand(user, 'Sunita ne 200 diye aur 2 maggi liye');
+    const dialog = await screen.findByRole('dialog');
+    expect(within(dialog).getByText(t.card.ignoredAmountWarning('₹200'))).toBeInTheDocument();
   });
 
   it('question: shows the spoken answer as text', async () => {

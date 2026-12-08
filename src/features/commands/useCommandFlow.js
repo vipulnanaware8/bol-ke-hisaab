@@ -34,6 +34,7 @@ function toDraft(result) {
     newCustomerName: result.newCustomerName,
     lines: result.items.map((line, key) => ({ ...line, key })),
     amount: result.amount,
+    ignoredAmount: result.ignoredAmount ?? null,
     fromAi: result.source === 'ai', // the card asks the owner to check every field
   };
 }

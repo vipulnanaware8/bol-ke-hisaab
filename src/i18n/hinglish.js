@@ -136,6 +136,8 @@ export const voiceHinglish = {
       amount: 'Rakam 0 se zyada honi chahiye',
     },
     stockWarning: (item, left) => `${item}: stock mein sirf ${left} bacha hai`,
+    ignoredAmountWarning: (amount) =>
+      `${amount} is entry mein nahi juda — paise mile hain to alag se bolein`,
     advanceWarning: (amount) => `Baaki se zyada jama — ${amount} advance ho jayega`,
   },
   toast: { done: 'Ho gaya!', undo: 'Undo', undone: 'Entry hata di gayi' },
