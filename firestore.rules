@@ -1,0 +1,50 @@
+rules_version = '2';
+
+// Each phone signs in anonymously. It may only touch its own shop summary and link status.
+// Telegram chats are linked only by the webhook, after the person taps Start on a one-time
+// link in their own Telegram. connections, customerChats and alertLog are server-only
+// (the owner may read and delete their own connection).
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // The shop summary built by buildAlertSnapshot() (src/lib/alertSnapshot.js). Writes must
+    // have exactly its shape and stay small, so this document can never be used as free storage.
+    match /shops/{uid} {
+      allow read, delete: if request.auth != null && request.auth.uid == uid;
+      allow create, update: if request.auth != null
+        && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['shopName', 'language', 'upiId', 'alerts', 'day',
+          'today', 'lowStock', 'promises', 'customers', 'updatedAt'])
+        && request.resource.data.shopName is string
+        && request.resource.data.shopName.size() <= 40
+        && request.resource.data.language in ['hinglish', 'hi', 'mr']
+        && request.resource.data.upiId is string
+        && request.resource.data.upiId.size() <= 60
+        && request.resource.data.alerts is map
+        && request.resource.data.day is string
+        && request.resource.data.today is map
+        && request.resource.data.lowStock is list
+        && request.resource.data.lowStock.size() <= 200
+        && request.resource.data.promises is list
+        && request.resource.data.promises.size() <= 500
+        && request.resource.data.customers is list
+        && request.resource.data.customers.size() <= 500
+        && request.resource.data.updatedAt is string;
+    }
+    match /connections/{uid} {
+      allow read, delete: if request.auth != null && request.auth.uid == uid;
+    }
+    match /connectCodes/{code} {
+      allow create: if request.auth != null
+        && code.matches('^[A-Z0-9]{6}$')
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.keys().hasOnly(['uid', 'createdAt']);
+    }
+    match /inviteCodes/{code} {
+      allow create: if request.auth != null
+        && code.matches('^C[A-Z0-9]{7}$')
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.customerId is string
+        && request.resource.data.keys().hasOnly(['uid', 'customerId', 'createdAt']);
+    }
+  }
+}
