@@ -227,7 +227,7 @@ Re-run with `npx lighthouse https://bol-ke-hisaab-2026.web.app/app`.
 
 ## Run it locally
 
-You need **Node.js 20+** and **Chrome** (or Edge).
+You need **Node.js 22.12+** and **Chrome** (or Edge).
 
 ```bash
 npm install
