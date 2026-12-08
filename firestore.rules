@@ -20,8 +20,23 @@ service cloud.firestore {
         && request.resource.data.upiId is string
         && request.resource.data.upiId.size() <= 60
         && request.resource.data.alerts is map
+        && request.resource.data.alerts.keys().hasOnly(['enabled', 'dailySummary', 'lowStock', 'promises', 'customerReminders', 'reminderEveryDays'])
+        && request.resource.data.alerts.enabled is bool
+        && request.resource.data.alerts.dailySummary is bool
+        && request.resource.data.alerts.lowStock is bool
+        && request.resource.data.alerts.promises is bool
+        && request.resource.data.alerts.customerReminders is bool
+        && request.resource.data.alerts.reminderEveryDays is int
+        && request.resource.data.alerts.reminderEveryDays >= 1
+        && request.resource.data.alerts.reminderEveryDays <= 365
         && request.resource.data.day is string
         && request.resource.data.today is map
+        && request.resource.data.today.keys().hasOnly(['sales', 'salesCount', 'cash', 'credit', 'collected'])
+        && request.resource.data.today.sales is number
+        && request.resource.data.today.salesCount is int
+        && request.resource.data.today.cash is number
+        && request.resource.data.today.credit is number
+        && request.resource.data.today.collected is number
         && request.resource.data.lowStock is list
         && request.resource.data.lowStock.size() <= 200
         && request.resource.data.promises is list
@@ -37,6 +52,7 @@ service cloud.firestore {
       allow create: if request.auth != null
         && code.matches('^[A-Z0-9]{6}$')
         && request.resource.data.uid == request.auth.uid
+        && request.resource.data.createdAt == request.time
         && request.resource.data.keys().hasOnly(['uid', 'createdAt']);
     }
     match /inviteCodes/{code} {
@@ -44,6 +60,8 @@ service cloud.firestore {
         && code.matches('^C[A-Z0-9]{7}$')
         && request.resource.data.uid == request.auth.uid
         && request.resource.data.customerId is string
+        && request.resource.data.customerId.matches('^[a-zA-Z0-9_-]{1,128}$')
+        && request.resource.data.createdAt == request.time
         && request.resource.data.keys().hasOnly(['uid', 'customerId', 'createdAt']);
     }
   }

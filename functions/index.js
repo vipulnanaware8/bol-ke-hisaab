@@ -12,7 +12,7 @@
 // and alertLog/{uid} (server only). See firestore.rules.
 
 import { initializeApp } from 'firebase-admin/app';
-import { getFirestore } from 'firebase-admin/firestore';
+import { FieldPath, getFirestore } from 'firebase-admin/firestore';
 import { logger, setGlobalOptions } from 'firebase-functions/v2';
 import { onDocumentWritten } from 'firebase-functions/v2/firestore';
 import { HttpsError, onCall, onRequest } from 'firebase-functions/v2/https';
@@ -56,20 +56,27 @@ const IST = 'Asia/Kolkata';
 const send = (chatId, text) => sendMessage({ token: TELEGRAM_BOT_TOKEN.value(), chatId, text });
 
 /** Every linked shop whose alerts are on: [{ uid, chatId, shop }]. */
-async function linkedShops() {
-  const links = await db.collection('connections').get();
-  const shops = await Promise.all(
-    links.docs.map(async (link) => {
-      const shop = (await db.doc(`shops/${link.id}`).get()).data();
-      return shop?.alerts?.enabled ? { uid: link.id, chatId: link.get('chatId'), shop } : null;
-    }),
-  );
-  return shops.filter(Boolean);
+async function* linkedShops() {
+  let cursor;
+  for (;;) {
+    let query = db.collection('connections').orderBy(FieldPath.documentId()).limit(50);
+    if (cursor) query = query.startAfter(cursor);
+    const links = await query.get();
+    if (links.empty) return;
+    const snapshots = await db.getAll(...links.docs.map((link) => db.doc(`shops/${link.id}`)));
+    for (let i = 0; i < links.docs.length; i += 1) {
+      const shop = snapshots[i].data();
+      const link = links.docs[i];
+      if (shop?.alerts?.enabled) yield { uid: link.id, chatId: link.get('chatId'), shop };
+    }
+    cursor = links.docs[links.docs.length - 1];
+    if (links.size < 50) return;
+  }
 }
 
 /** Runs `task` for each shop; one shop failing never stops the others. */
 async function forEachShop(label, task) {
-  for (const entry of await linkedShops()) {
+  for await (const entry of linkedShops()) {
     try {
       await task(entry);
     } catch (error) {
@@ -81,11 +88,14 @@ async function forEachShop(label, task) {
 /** Reads and deletes a one-time code; null when missing or expired. */
 async function claimCode(collection, code, ttl) {
   const ref = db.doc(`${collection}/${code}`);
-  const snap = await ref.get();
-  const createdAt = snap.get('createdAt')?.toMillis?.() ?? 0;
-  if (!snap.exists || Date.now() - createdAt > ttl) return null;
-  await ref.delete();
-  return snap.data();
+  return db.runTransaction(async (tx) => {
+    const snap = await tx.get(ref);
+    const createdAt = snap.get('createdAt')?.toMillis?.();
+    const age = Date.now() - createdAt;
+    if (!snap.exists || !Number.isFinite(age) || age < 0 || age > ttl) return null;
+    tx.delete(ref);
+    return snap.data();
+  });
 }
 
 async function linkShop(chat, from, code) {
